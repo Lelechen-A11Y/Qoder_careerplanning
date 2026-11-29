@@ -25,18 +25,19 @@
 
 ## 生涯参谋（Mentor Agent，`/mentor`）
 
-这是本项目唯一真正调用大模型的模块，与上面的本地职业助手并存、互不依赖。
+这是跨职业、全局规划的模型模块，与上面的本地职业助手并存、互不依赖。
 
 | 层 | 实现 | 说明 |
 | --- | --- | --- |
 | 前端 | `src/pages/Mentor.tsx` + `src/agent/mentorClient.ts` | 只请求同源 `/api/mentor/chat`，浏览器内无任何密钥 |
-| 代理 | `agent-host/mentorProxy.ts`（Vite 插件） | Node 侧读取 `DEEPSEEK_API_KEY`，校验、限流、错误归类、SSE 透传 |
-| 人格 | `agent-host/mentorPrompt.ts` | 由 `apps/web/.claude/skills/zhangxuefeng-perspective` 提炼，加项目护栏 |
-| 模型 | DeepSeek `deepseek-chat`，`stream: true` | 通过 `DEEPSEEK_BASE_URL` / `DEEPSEEK_MODEL` 可替换 |
+| 代理 | `agent-host/mentorProxy.ts`（Vite 插件） | Node 侧读取 `DEEPSEEK_API_KEY`，校验、限流、确定性多导师路由、危机旁路、SSE 分块 |
+| 导师方法 | `src/agent/mentorCatalog.ts` + `agent-host/mentorSkills.ts` | 共享目录只含标签与路由；服务端注入所选导师方法块和多人协作协议 |
+| 领域研究 | `agent-host/mentorResearch.ts` + Tavily Search | 按专业/目标岗位检索公开网页，模型用 JSON Schema 提炼有来源的人物方法；失败明确降级 |
+| 模型 | DeepSeek `deepseek-chat`，`stream: false` | 人物研究使用结构化输出，最终回答仍为完整文本并转 SSE；通过 `DEEPSEEK_BASE_URL` / `DEEPSEEK_MODEL` 可替换 |
 
-护栏是提示词层面的硬约束：不报具体就业率/薪资/分数线/排名，不承诺就业与录取，不替学生做最终决定，不贬损具体院校专业群体，出现心理危机信号时退出角色给求助渠道。提示词与架构细节见 `docs/MENTOR_AGENT.md`。
+页面默认只启用“算账定路”层；出现情绪、价值或家庭信号时再追加“安顿内心”层。填写目标岗位或已有专业时，会尝试联网补充领域人物的公开方法，并要求与固定导师交叉验证；没有检索配置时明确降级。提示词与响应头输出同时约束事实、结果、院校推荐和群体表述；危机输入绕过模型直接返回安全支持。提示词与架构细节见 `docs/MENTOR_AGENT.md`。
 
-需要说明的边界：代理挂在 dev server 上，`vite build` 的静态产物不包含它；限流是进程内存级；模型没有实时检索能力，需要真实数据时引导学生自行提供材料。上线必须替换为 BFF（鉴权、按用户限流、密钥托管、检索注入、输出审核），前端契约可保持不变。
+需要说明的边界：代理挂在 dev server 上，`vite build` 的静态产物不包含它；限流是进程内存级；联网研究依赖 `TAVILY_API_KEY` 与额度，只补充公开人物观点，不替代官方就业数据。上线必须替换为 BFF（鉴权、按用户限流、密钥托管、检索注入、输出审核），前端契约可保持不变。
 
 
 未来升级时可保持 `AgentResponse` / `AgentMessage` 的界面契约：Next.js Route Handler 或 BFF 负责鉴权、限流和 SSE，再转发 FastAPI；Python 服务用 LangGraph 承载分类、检索、相关性评估、生成、护栏和人工升级节点。只有导入并审核过来源的资料才进入 pgvector/Qdrant。Redis 会话与 PostgreSQL 用户记忆应在获得用户同意后启用；LLM 密钥只保存在服务端。现有 React 对话窗口可把本地 `runCareerAgent` 适配器替换成远端流式适配器。

@@ -1,84 +1,107 @@
-/**
- * 「雪峰视角」生涯参谋的前端调用层。
- *
- * 安全边界：这里只请求同源的 /api/mentor/chat，浏览器里没有任何 API Key。
- * 密钥由 apps/web/agent-host 在 Node 侧读取并转发。
- */
+import type { AssessmentAgentContext } from '../assessment/types';
+import type { MentorLayerPreference, MentorRouteMetadata, MentorScenarioSelection } from './mentorCatalog';
+import type { MentorResearchFigure, MentorResearchResult, MentorResearchStatus } from './mentorResearchTypes';
+import type { AgentSource } from '../types';
 
-export interface MentorTurn {
-  role: 'user' | 'assistant';
-  content: string;
-}
-
+export interface MentorTurn { role: 'user' | 'assistant'; content: string }
 export interface MentorProfilePayload {
-  major?: string;
-  stage?: string;
-  schoolTier?: string;
-  scoreRange?: string;
-  subjects?: string;
-  strengths?: string;
-  decisionGoal?: string;
-  budget?: string;
-  preferences?: string[];
-  bottomLines?: string[];
-  weeklyHours?: number;
+  major?: string; targetRole?: string; stage?: string; schoolTier?: string; scoreRange?: string; subjects?: string; strengths?: string; decisionGoal?: string; decisionScenario?: string; deadline?: string; workStyle?: string; budget?: string; preferences?: string[]; bottomLines?: string[]; weeklyHours?: number; assessment?: AssessmentAgentContext; scenario?: MentorScenarioSelection; layer?: MentorLayerPreference;
+}
+export interface ExperienceFeedbackPayload {
+  careerId: string;
+  output: string;
+  energy: 'energized' | 'neutral' | 'drained';
+  crossedBottomLine: boolean;
+}
+interface StreamCallbacks {
+  onRoute?: (id: string, label: string, metadata?: MentorRouteMetadata) => void;
+  onSources?: (sources: AgentSource[]) => void;
+  onResearch?: (research: MentorResearchResult) => void;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-function readDelta(raw: unknown): string {
-  if (!isRecord(raw)) return '';
-  const choices = raw.choices;
-  if (!Array.isArray(choices) || !choices.length) return '';
-  const first = choices[0];
-  if (!isRecord(first)) return '';
-  const delta = first.delta;
-  if (!isRecord(delta)) return '';
-  return typeof delta.content === 'string' ? delta.content : '';
+function parseRouteMetadata(raw: unknown): MentorRouteMetadata | undefined {
+  if (!isRecord(raw) || typeof raw.scenario !== 'string' || typeof raw.scenarioLabel !== 'string' || !Array.isArray(raw.layers) || !Array.isArray(raw.mentors)) return undefined;
+  const mentors = raw.mentors.filter((item): item is MentorRouteMetadata['mentors'][number] => isRecord(item) && typeof item.id === 'string' && typeof item.name === 'string' && (item.layer === 'practical' || item.layer === 'inner') && typeof item.expertise === 'string');
+  if (!mentors.length) return undefined;
+  return {
+    scenario: raw.scenario as MentorRouteMetadata['scenario'],
+    scenarioLabel: raw.scenarioLabel,
+    layers: raw.layers.filter((item): item is MentorRouteMetadata['layers'][number] => item === 'practical' || item === 'inner'),
+    mentors,
+    innerTriggered: raw.innerTriggered === true,
+    familyContext: raw.familyContext === true,
+    failureConcern: raw.failureConcern === true,
+  };
 }
 
-/**
- * 向服务端发起提问，逐段 yield 模型输出的文本。
- * 抛出的 Error 里是可直接展示给学生的中文说明。
- */
-export async function* streamMentorReply(
-  turns: MentorTurn[],
-  profile: MentorProfilePayload,
-  signal?: AbortSignal,
-): AsyncGenerator<string> {
+function parseResearchMetadata(raw: unknown): MentorResearchResult | undefined {
+  if (!isRecord(raw) || !['completed', 'not-applicable', 'unavailable', 'failed'].includes(String(raw.status)) || !Array.isArray(raw.figures)) return undefined;
+  const figures = raw.figures.filter((item): item is MentorResearchFigure => isRecord(item)
+    && typeof item.id === 'string'
+    && typeof item.name === 'string'
+    && typeof item.role === 'string'
+    && typeof item.perspective === 'string'
+    && typeof item.evidence === 'string'
+    && Array.isArray(item.sourceIds)
+    && item.sourceIds.every(id => typeof id === 'string'));
+  return {
+    status: raw.status as MentorResearchStatus,
+    query: typeof raw.query === 'string' ? raw.query : undefined,
+    figures,
+    notice: typeof raw.notice === 'string' ? raw.notice : undefined,
+  };
+}
+
+function readDelta(raw: unknown): string {
+  if (!isRecord(raw) || !Array.isArray(raw.choices) || !isRecord(raw.choices[0]) || !isRecord(raw.choices[0].delta)) return '';
+  const content = raw.choices[0].delta.content;
+  return typeof content === 'string' ? content : '';
+}
+
+async function* streamMentorRequest(path: string, body: unknown, signal?: AbortSignal, callbacks: StreamCallbacks = {}): AsyncGenerator<string> {
   let response: Response;
   try {
-    response = await fetch('/api/mentor/chat', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ messages: turns, profile }),
-      signal,
-    });
+    response = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal });
   } catch (error) {
     if (error instanceof DOMException && error.name === 'AbortError') return;
-    throw new Error('连不上本地回答服务。确认 dev 服务在运行，然后重试。');
+    throw new Error('连不上 AI 服务，请检查网络后重试。');
   }
-
   if (!response.ok) {
     const detail: unknown = await response.json().catch(() => null);
-    const message = isRecord(detail) && typeof detail.error === 'string' ? detail.error : `回答服务返回 ${response.status}`;
-    throw new Error(message);
+    throw new Error(isRecord(detail) && typeof detail.error === 'string' ? detail.error : `AI 服务返回 ${response.status}`);
   }
-
-  const body = response.body;
-  if (!body) throw new Error('回答服务没有返回内容。');
-  const contentType = response.headers.get('Content-Type') ?? '';
-  if (contentType.includes('application/json')) {
-    const detail: unknown = await response.json().catch(() => null);
-    throw new Error(isRecord(detail) && typeof detail.error === 'string' ? detail.error : '回答服务返回了异常内容。');
+  const routeId = response.headers.get('X-PathMap-Agent-Skill');
+  const encodedLabel = response.headers.get('X-PathMap-Agent-Skill-Label');
+  let routeMetadata: MentorRouteMetadata | undefined;
+  const encodedRoute = response.headers.get('X-PathMap-Mentor-Route');
+  if (encodedRoute) {
+    try { routeMetadata = parseRouteMetadata(JSON.parse(decodeURIComponent(encodedRoute))); } catch { routeMetadata = undefined; }
   }
-
-  const reader = body.getReader();
+  if (routeId && encodedLabel) {
+    try { callbacks.onRoute?.(routeId, decodeURIComponent(encodedLabel), routeMetadata); } catch { callbacks.onRoute?.(routeId, encodedLabel, routeMetadata); }
+  }
+  const encodedSources = response.headers.get('X-PathMap-Mentor-Sources');
+  if (encodedSources) {
+    try {
+      const parsed: unknown = JSON.parse(decodeURIComponent(encodedSources));
+      if (Array.isArray(parsed)) callbacks.onSources?.(parsed as AgentSource[]);
+    } catch { callbacks.onSources?.([]); }
+  }
+  const encodedResearch = response.headers.get('X-PathMap-Mentor-Research');
+  if (encodedResearch) {
+    try {
+      const parsed = parseResearchMetadata(JSON.parse(decodeURIComponent(encodedResearch)));
+      if (parsed) callbacks.onResearch?.(parsed);
+    } catch { callbacks.onResearch?.({ status: 'failed', figures: [], notice: '领域人物研究结果解析失败。' }); }
+  }
+  if (!response.body) throw new Error('AI 服务没有返回内容。');
+  const reader = response.body.getReader();
   const decoder = new TextDecoder();
   let buffer = '';
-
   try {
     for (;;) {
       const { done, value } = await reader.read();
@@ -92,11 +115,7 @@ export async function* streamMentorReply(
         const payload = trimmed.slice(5).trim();
         if (!payload || payload === '[DONE]') continue;
         let parsed: unknown;
-        try {
-          parsed = JSON.parse(payload);
-        } catch {
-          continue;
-        }
+        try { parsed = JSON.parse(payload); } catch { continue; }
         if (isRecord(parsed) && typeof parsed.error === 'string') throw new Error(parsed.error);
         const delta = readDelta(parsed);
         if (delta) yield delta;
@@ -108,4 +127,16 @@ export async function* streamMentorReply(
   } finally {
     void reader.cancel().catch(() => undefined);
   }
+}
+
+export async function* streamMentorReply(turns: MentorTurn[], profile: MentorProfilePayload, signal?: AbortSignal, onRoute?: (id: string, label: string, metadata?: MentorRouteMetadata) => void, onSources?: (sources: AgentSource[]) => void, onResearch?: (research: MentorResearchResult) => void): AsyncGenerator<string> {
+  yield* streamMentorRequest('/api/mentor/chat', { messages: turns, profile, scenario: profile.scenario ?? 'auto', layer: profile.layer ?? 'auto' }, signal, { onRoute, onSources, onResearch });
+}
+
+export async function* streamExperienceFeedback(input: ExperienceFeedbackPayload, signal?: AbortSignal, onRoute?: (id: string, label: string) => void, onSources?: (sources: AgentSource[]) => void): AsyncGenerator<string> {
+  yield* streamMentorRequest('/api/mentor/experience', input, signal, { onRoute, onSources });
+}
+
+export async function* streamAssessmentAnalysis(profile: MentorProfilePayload, signal?: AbortSignal, onSources?: (sources: AgentSource[]) => void): AsyncGenerator<string> {
+  yield* streamMentorRequest('/api/mentor/assessment-analysis', { profile }, signal, { onSources });
 }

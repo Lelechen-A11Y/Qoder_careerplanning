@@ -1,44 +1,55 @@
+import { ArrowRight, MessageCircle, Orbit } from 'lucide-react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { BriefcaseBusiness, Compass, GraduationCap, Split, ArrowRight, Check, Clock3, Sparkles } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { useEffect, useRef } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAppContext } from '../context/AppContext';
-import StoryIntro from '../components/StoryIntro';
-import { AnimatePresence } from 'framer-motion';
-import clsx from 'clsx';
+import { getJourneyProgress } from '../utils/journey';
+import { useDeviceCapabilities } from '../utils/device';
 
-const scenarios = [
-  { id: 'high-school', title: '高三填志愿', subtitle: '专业太多，怕一步选错', icon: GraduationCap, tag: '第一次选择' },
-  { id: 'college', title: '大学迷茫', subtitle: '正在学的，真的是我想要的吗', icon: Compass, tag: '重新认识自己' },
-  { id: 'choice', title: '考研 / 考公 / 就业', subtitle: '每条路都有道理，哪条适合我', icon: Split, tag: '面对岔路口' },
-  { id: 'working', title: '已工作，但不对劲', subtitle: '不想将就，也不想盲目重来', icon: BriefcaseBusiness, tag: '寻找第二条路' },
-];
+const heroVideo = 'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260331_045634_e1c98c76-1265-4f5c-882a-4276f2080894.mp4';
+
+function SpaceVideo() {
+  const ref = useRef<HTMLVideoElement>(null);
+  const reduce = useReducedMotion();
+  const { lowEnd } = useDeviceCapabilities();
+  useEffect(() => {
+    if (reduce) ref.current?.pause();
+  }, [reduce]);
+  if (lowEnd) return <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_70%_35%,rgba(40,86,142,.65),transparent_45%),radial-gradient(circle_at_20%_80%,rgba(111,255,0,.12),transparent_35%),linear-gradient(145deg,#03143c,#010828_65%)]" />;
+  return <video ref={ref} src={heroVideo} autoPlay={!reduce} loop muted playsInline preload="metadata" aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full object-cover" />;
+}
+
 export default function Home() {
   const navigate = useNavigate();
-  const { setSelectedScenario, selectedScenario, plan, userProfile, experiences, reviewRecords } = useAppContext();
+  const { userProfile, selectedCareerIds, plan, reviewRecords } = useAppContext();
   const reduce = useReducedMotion();
-  const activeScenario = scenarios.find(item => item.id === selectedScenario) ?? scenarios[0];
-  const currentStep = reviewRecords.length ? 3 : experiences.length ? 2 : userProfile.major ? 1 : 0;
+  const progress = getJourneyProgress({ userProfile, selectedCareerIds, plan, reviewRecords });
+  const startLabel = progress.overviewUnlocked ? '查看我的总览' : progress.completedCount ? '继续梳理' : '开始梳理';
+
   return (
-    <div className="relative isolate flex min-h-[calc(100svh-5rem)] items-center overflow-hidden bg-[radial-gradient(ellipse_at_50%_0%,#183c46_0%,#111c30_38%,#0c1220_75%)] px-6 py-16 sm:px-10">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[linear-gradient(rgba(255,255,255,.025)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.025)_1px,transparent_1px)] bg-[size:80px_80px] [mask-image:linear-gradient(to_bottom,black,transparent)]" />
-      <motion.div initial={{ opacity: 0, y: reduce ? 0 : 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .7 }} className="relative mx-auto w-full max-w-6xl">
-        <div className="grid items-center gap-10 lg:grid-cols-[1.1fr_.9fr] lg:gap-16">
-          <div className="text-left">
-            <span className="inline-flex items-center gap-2 rounded-full border border-teal-300/20 bg-teal-300/5 px-4 py-2 text-xs tracking-widest text-teal-200"><span className="size-1.5 rounded-full bg-teal-300" />让重要选择，有迹可循</span>
-            <div className="mt-4 text-left"><StoryIntro /></div>
-            <div className="mt-8 flex flex-wrap items-center gap-3"><button type="button" onClick={() => { setSelectedScenario(selectedScenario || 'college'); navigate('/survey'); }} className="inline-flex items-center gap-3 rounded-full bg-teal-300 px-6 py-3.5 text-sm font-semibold text-slate-950 transition hover:bg-teal-200">开始梳理 <ArrowRight size={17}/></button><span className="flex items-center gap-2 text-xs text-slate-400"><Clock3 size={14}/>约 5 分钟 · 可随时保存</span></div>
-          </div>
-          <aside className="relative overflow-hidden rounded-[2rem] border border-white/10 bg-white/[.045] p-6 shadow-2xl shadow-black/20 backdrop-blur-xl sm:p-8">
-            <div className="absolute right-0 top-0 h-48 w-48 rounded-full bg-teal-300/10 blur-3xl" aria-hidden="true"/>
-            <div className="relative flex items-start justify-between"><div><p className="font-mono text-[10px] tracking-[.2em] text-teal-200">YOUR DECISION BRIEF</p><h2 className="mt-2 text-lg font-medium">此刻的岔路口</h2></div><Sparkles size={19} className="text-teal-200"/></div>
-            <p className="relative mt-7 text-2xl font-medium leading-snug text-white">{activeScenario.title}</p><p className="relative mt-2 text-sm leading-6 text-slate-400">{activeScenario.subtitle}</p>
-            <div className="relative mt-7 space-y-2">{scenarios.map((scenario, index) => { const Icon = scenario.icon; const selected = activeScenario.id === scenario.id; return <button key={scenario.id} type="button" onClick={() => setSelectedScenario(scenario.id)} aria-pressed={selected} className={clsx('flex w-full items-center gap-3 rounded-xl border px-3 py-3 text-left transition', selected ? 'border-teal-300/40 bg-teal-300/10' : 'border-white/5 bg-black/10 hover:border-white/20')}><span className={clsx('grid size-8 place-items-center rounded-lg', selected ? 'bg-teal-300 text-slate-950' : 'bg-white/5 text-slate-400')}><Icon size={16}/></span><span className="min-w-0 flex-1"><span className={clsx('block text-xs', selected ? 'text-white' : 'text-slate-300')}>{scenario.title}</span><span className="mt-1 block truncate text-[10px] text-slate-500">{scenario.tag}</span></span><span className="font-mono text-[10px] text-slate-600">0{index + 1}</span></button>; })}</div>
-            <AnimatePresence mode="wait"><motion.div key={activeScenario.id} initial={{ opacity: 0, y: reduce ? 0 : 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} className="relative mt-5 rounded-xl border border-white/10 bg-black/15 p-4"><p className="text-[10px] tracking-wider text-slate-500">第一步可以先做</p><p className="mt-2 text-sm leading-6 text-slate-300">{activeScenario.subtitle}，再梳理现实约束和可验证的下一步。</p></motion.div></AnimatePresence>
-          </aside>
+    <div className="home-shell relative isolate min-h-[calc(100svh-4.5rem)] overflow-hidden bg-[#010828] text-[#EFF4FF]">
+      <div className="space-texture" aria-hidden="true" />
+      <section className="relative flex min-h-[calc(100svh-4.5rem)] items-end overflow-hidden pb-10 pt-24 sm:pb-14 sm:pt-28 lg:pb-20">
+        <SpaceVideo />
+        <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(1,8,40,.9)_0%,rgba(1,8,40,.42)_48%,rgba(1,8,40,.16)_100%)]" />
+        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(1,8,40,.5)_0%,transparent_30%,transparent_60%,#010828_100%)]" />
+        <div className="relative mx-auto w-full max-w-[1831px] px-5 sm:px-8 lg:px-12">
+          <motion.div initial={{ opacity: 0, y: reduce ? 0 : 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .7 }} className="max-w-4xl lg:ml-24">
+            <p className="mb-6 flex items-center gap-3 font-mono text-[10px] uppercase tracking-[.28em] text-[#6FFF00] sm:text-xs"><span className="h-px w-10 bg-[#6FFF00]" />PathMap · Career Decision Studio</p>
+            <div className="relative">
+              <h1 className="font-display text-[clamp(1.85rem,8vw,6.6rem)] uppercase leading-[1.08] tracking-[-.02em]">Your next chapter<br /><span className="text-white/55">starts with a small step.</span></h1>
+              <p className="font-script relative mt-3 -rotate-6 text-3xl text-[#6FFF00] mix-blend-exclusion sm:absolute sm:-right-2 sm:-top-10 sm:mt-0 sm:text-6xl lg:-right-24 lg:top-16 lg:text-7xl">grow beyond</p>
+            </div>
+            <p className="mt-7 max-w-xl font-mono text-sm leading-7 text-[#EFF4FF]/70 sm:text-base">你的方向，藏在真实体验里。PathMap 把模糊的向往变成可验证的行动，让每一步都更接近适合自己的生活。</p>
+            <div className="mt-9 flex flex-wrap items-center gap-5">
+              <button type="button" onClick={() => navigate(progress.nextPath)} className="group inline-flex min-h-12 items-center gap-3 rounded-full bg-[#6FFF00] px-7 py-3.5 text-sm font-semibold text-[#03102a] transition hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#6FFF00]">{startLabel}<ArrowRight size={17} className="transition group-hover:translate-x-1" /></button>
+              <div className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-[.18em] text-white/35"><Orbit size={14} />{progress.completedCount} / 4 stages</div>
+            </div>
+          </motion.div>
+          <Link to="/mentor" aria-label="问导师" className="liquid-glass absolute right-5 top-6 hidden size-14 place-items-center rounded-2xl text-white/75 transition hover:bg-white/10 hover:text-[#6FFF00] lg:grid"><MessageCircle size={20} /></Link>
+          <div className="mt-12 flex items-center justify-between border-t border-white/10 pt-5 font-mono text-[10px] uppercase tracking-[.2em] text-white/40"><span>Know yourself · Test the path · Keep growing</span><span className="hidden sm:block">One step at a time</span></div>
         </div>
-        {plan && <button type="button" onClick={() => navigate('/review')} className="mt-8 flex w-full items-center justify-between rounded-2xl border border-teal-300/30 bg-teal-300/10 px-5 py-4 text-left text-sm text-teal-100"><span><span className="block font-medium">继续 30 天验证计划</span><span className="mt-1 block text-xs text-teal-100/60">你的行动记录还在这里</span></span><ArrowRight size={18}/></button>}
-        <section className="mt-14 border-t border-white/10 pt-7"><div className="flex flex-wrap items-end justify-between gap-4"><div><p className="font-mono text-[10px] tracking-[.2em] text-slate-500">A DECISION, NOT A TEST</p><h2 className="mt-2 text-lg font-medium text-white">让想法走过四个可见步骤</h2></div><span className="text-xs text-slate-500">当前阶段 {currentStep + 1} / 4</span></div><div className="mt-6 grid gap-3 sm:grid-cols-4">{[['01 知己','厘清偏好与边界','/survey'],['02 知彼','看见真实任务','/explore'],['03 知行','用行动验证','/result'],['04 护航','保留证据与复盘','/safeguard']].map(([title, detail, path], index) => <button type="button" key={path} onClick={() => navigate(path)} className={clsx('group rounded-xl border p-4 text-left transition hover:-translate-y-0.5', index <= currentStep ? 'border-teal-300/30 bg-teal-300/[.07]' : 'border-white/10 bg-white/[.025] hover:border-white/25')}><div className="flex items-center justify-between"><span className="text-xs font-medium text-teal-100">{title}</span>{index < currentStep ? <Check size={14} className="text-teal-300"/> : <span className="font-mono text-[10px] text-slate-600">0{index + 1}</span>}</div><p className="mt-3 text-[11px] leading-5 text-slate-400">{detail}</p><div className="mt-4 h-0.5 rounded bg-white/10"><div className={clsx('h-full rounded bg-teal-300 transition-all', index < currentStep ? 'w-full' : index === currentStep ? 'w-1/2' : 'w-0')}/></div></button>)}</div></section>
-      </motion.div>
+      </section>
     </div>
   );
 }

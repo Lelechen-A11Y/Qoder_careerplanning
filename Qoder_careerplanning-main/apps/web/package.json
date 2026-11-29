@@ -11,12 +11,19 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@hookform/resolvers": "^7.0.9",
+    "@xyflow/react": "^13.0.3",
     "clsx": "^2.1.1",
+    "echarts": "^6.1.0",
     "framer-motion": "^14.14.0",
+    "html2canvas": "^1.4.1",
+    "jspdf": "^4.2.1",
     "lucide-react": "^0.468.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "react-router-dom": "^7.1.1"
+    "react-hook-form": "^7.92.0",
+    "react-router-dom": "^7.1.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",

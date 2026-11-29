@@ -33,7 +33,7 @@ describe('career agent intent routing', () => {
   });
 
   it('uses the recent turn for a short follow-up and applies bottom-line context', () => {
-    const result = runCareerAgent('那具体呢？', careers[2], { major: '统计学', stage: '大学阶段', preferences: [], bottomLines: ['boring'] }, [
+    const result = runCareerAgent('那具体呢？', careers[2], { major: '统计学', stage: 'college', preferences: [], bottomLines: ['boring'] }, [
       { id: 'q1', role: 'user', content: '数据分析师每天干嘛？', createdAt: '2026-11-21' },
     ]);
     expect(result.intent).toBe('overview');
