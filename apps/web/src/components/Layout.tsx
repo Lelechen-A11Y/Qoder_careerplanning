@@ -19,8 +19,8 @@ export default function Layout() {
   const completeThrough = reviewRecords.length ? 3 : experiences.length ? 2 : plan ? 2 : userProfile.major ? 1 : 0;
 
   return (
-    <div className={clsx('min-h-screen', dark ? 'bg-[#0c1220] text-white' : 'bg-[#f5f6f8] text-slate-900')}>
-      <header className={clsx('relative z-10 border-b', dark ? 'border-white/10' : 'border-slate-200 bg-white/90 backdrop-blur')}>
+    <div className={clsx('min-h-screen', dark ? 'bg-night text-white' : 'bg-canvas text-ink')}>
+      <header className={clsx('relative z-10 border-b', dark ? 'border-white/10' : 'border-slate-200 bg-white/80 backdrop-blur')}>
         <div className="mx-auto flex h-[4.5rem] max-w-[1440px] items-center justify-between px-5 sm:px-8 lg:px-12">
           <Link to="/" className="flex shrink-0 items-center gap-3" aria-label="PathMap 首页">
             <span className={clsx('grid size-9 place-items-center rounded-xl', dark ? 'bg-teal-300/10 text-teal-200' : 'bg-teal-700 text-white')}><Route size={19} /></span>

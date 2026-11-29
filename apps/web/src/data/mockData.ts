@@ -5,6 +5,7 @@ export const expertQuestions = ['这个方向真实就业情况怎么样？', '�
 export const careers: Career[] = [
   {
     id: 'bioinformatics', title: '生物信息分析师', salary: '月薪 10k–22k', salaryMid: 16, aiRisk: '中', riskScore: 50,
+    backgroundTags: ['生物', '生信', '医学', '统计', 'python', 'r'],
     realScene: '上午盯着测序质控报告排查异常，下午重复跑分析流程；最花时间的经常是环境报错和解释结果。',
     tasks: ['重复跑数据与质控', '维护 Python / R 分析流程', '向实验团队解释结果'], conflictTags: ['boring'],
     fallback: '先看科研助理、实验数据整理岗位，用已有生物背景建立第一段项目经历。',
@@ -14,6 +15,7 @@ export const careers: Career[] = [
   },
   {
     id: 'new-media-operations', title: '新媒体运营', salary: '月薪 7k–16k', salaryMid: 11.5, aiRisk: '极高', riskScore: 92,
+    backgroundTags: ['新闻', '传播', '中文', '文学', '营销', '写作', '文案', '剪辑', '设计'],
     realScene: '追热点、改标题、剪视频、盯转化；一条内容改五版很常见，效果不好时还要解释为什么。',
     tasks: ['写文案并反复改稿', '追踪热点与内容排期', '复盘流量和转化数据'], conflictTags: ['copywriting', 'long-overtime'],
     fallback: '从内容执行或社群助理切入，先验证自己是否能承受持续产出与反馈压力。',
@@ -23,6 +25,7 @@ export const careers: Career[] = [
   },
   {
     id: 'data-analyst', title: '数据分析师', salary: '月薪 10k–24k', salaryMid: 17, aiRisk: '中', riskScore: 55,
+    backgroundTags: ['统计', '数学', '计算机', '数据', 'sql', 'python', 'excel'],
     realScene: '每天重复跑数据、核对口径、维护报表；做模型的时间，可能比跟业务确认“这个数怎么算”少。',
     tasks: ['重复跑数据与维护报表', '用 SQL 排查指标异常', '沟通业务口径与行动建议'], conflictTags: ['boring'],
     fallback: '从业务运营、报表支持岗位出发，积累对指标与业务流程的理解。',

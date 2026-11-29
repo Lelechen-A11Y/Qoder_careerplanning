@@ -13,9 +13,9 @@
 | 图标 | Lucide React | 导航、任务、状态和行动按钮图标 |
 | 条件样式 | clsx | 底线冲突、可行路径、选中和禁用状态 |
 | 跨页状态 | React Context + `useState` | 画像、候选、计划、微体验、复盘和本地服务意向 |
-| 本地留存 | 封装的 `localStorage` | 仅当前浏览器的数据留存，不提供账号、云同步或恢复 |
-| 图形与分析 | Tailwind/CSS + 本地规则纯函数 | 薪资区间、风险对比、偏好排序、硬底线校验；不引入重型图表库 |
-| 测试/质量 | Vitest + `tsc -b` + Vite production build | Agent 意图、召回和护栏规则单测；严格类型检查与生产构建 |
+| 本地留存 | `localStorage` + Zod 运行时校验 + 版本封装 | 旧数据兼容与逐键安全降级；仅当前浏览器留存，不提供账号、云同步或恢复 |
+| 图形与分析 | Tailwind/CSS + 本地规则纯函数 | 薪资区间、风险对比、背景/偏好加权评分、期望薪资扣分、硬底线否决；不引入重型图表库 |
+| 测试/质量 | Vitest + Testing Library/jsdom + `tsc -b` + Vite production build | Agent、推荐、问卷交互和存储降级回归；严格类型检查、按路由懒加载与 vendor 拆包 |
 
 ## 智能体当前实现
 

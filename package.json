@@ -2,7 +2,9 @@
   "name": "Qoder_careerplanning",
   "version": "1.0.0",
   "private": true,
-  "scripts": {},
+  "scripts": {
+    "locks:clean": "node scripts/clean-lockfiles.mjs"
+  },
   "packageManager": "pnpm@9.0.0",
   "workspaces": [
     "apps/*",

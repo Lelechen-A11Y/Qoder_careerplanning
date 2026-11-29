@@ -39,7 +39,7 @@ export default function ExpertDialog({ career, onClose }: { career: Career; onCl
       setMessages([...messages, userMessage, { ...partial, content: streamed, intent: response.intent, sources: response.sources, trace: response.trace, handoff: response.handoff }]);
     }
     const assistant: AgentMessage = { ...partial, content: response.answer, intent: response.intent, sources: response.sources, trace: response.trace, handoff: response.handoff };
-    const complete = [...messages, userMessage, assistant].slice(-20);
+    const complete = [...messages, userMessage, assistant].slice(-10);
     setMessages(complete); saveData(`pathmap-agent-${career.id}`, complete); setLastResponse(response); setThinking(false);
   };
 

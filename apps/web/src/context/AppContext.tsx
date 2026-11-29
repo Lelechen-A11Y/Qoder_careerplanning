@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState, type Dispatch, type ReactNode, type SetStateAction } from 'react';
 import type { Career, ExperienceRecord, LocalRequest, ReviewRecord, ThirtyDayPlan, UserProfile } from '../types';
-import { getData, saveData } from '../utils/storage';
+import { DEFAULT_DATA, getData, saveData } from '../utils/storage';
 
 type Setter<T> = Dispatch<SetStateAction<T>>;
 interface AppContextValue {
@@ -16,7 +16,7 @@ interface AppContextValue {
   checkedTasks: string[]; setCheckedTasks: Setter<string[]>;
   storageAvailable: boolean;
 }
-const initial: UserProfile = { major: '', stage: '', bottomLines: [], preferences: [] };
+const initial: UserProfile = DEFAULT_DATA['pathmap-profile'];
 const AppContext = createContext<AppContextValue | undefined>(undefined);
 export function AppProvider({ children }: { children: ReactNode }) {
   const [userProfile, setUserProfile] = useState<UserProfile>(() => ({ ...initial, ...getData<Partial<UserProfile>>('pathmap-profile', {}) }));
