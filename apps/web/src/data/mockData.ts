@@ -4,8 +4,7 @@ import type { Career, QuestionnaireQuestion } from '../types';
 export const expertQuestions = ['这个方向真实就业情况怎么样？', '双非本科好找工作吗？', '入行后最容易后悔什么？'];
 export const careers: Career[] = [
   {
-    id: 'bioinformatics', title: '生物信息分析师', salary: '月薪 10k–22k', salaryMid: 16, aiRisk: '中', riskScore: 50,
-    backgroundTags: ['生物', '生信', '医学', '统计', 'python', 'r'],
+    id: 'bioinformatics', title: '生物信息分析师', aiRisk: '中', riskScore: 50,
     realScene: '上午盯着测序质控报告排查异常，下午重复跑分析流程；最花时间的经常是环境报错和解释结果。',
     tasks: ['重复跑数据与质控', '维护 Python / R 分析流程', '向实验团队解释结果'], conflictTags: ['boring'],
     fallback: '先看科研助理、实验数据整理岗位，用已有生物背景建立第一段项目经历。',
@@ -14,8 +13,7 @@ export const careers: Career[] = [
     expertAnswers: ['别把会跑工具当成能就业。先看本地岗位要的是研发、分析还是售后支持，很多岗位还会看学历和项目方向。', '本科不是自动出局，但一份课程作业很难说明问题。拿一个能复现、能解释限制的项目，比堆工具名更有说服力。', '以为每天都在发现新东西，实际上排错、等流程、重跑数据占了不少时间。先完整做一次公开数据项目，看看你能不能接受。'],
   },
   {
-    id: 'new-media-operations', title: '新媒体运营', salary: '月薪 7k–16k', salaryMid: 11.5, aiRisk: '极高', riskScore: 92,
-    backgroundTags: ['新闻', '传播', '中文', '文学', '营销', '写作', '文案', '剪辑', '设计'],
+    id: 'new-media-operations', title: '新媒体运营', aiRisk: '极高', riskScore: 92,
     realScene: '追热点、改标题、剪视频、盯转化；一条内容改五版很常见，效果不好时还要解释为什么。',
     tasks: ['写文案并反复改稿', '追踪热点与内容排期', '复盘流量和转化数据'], conflictTags: ['copywriting', 'long-overtime'],
     fallback: '从内容执行或社群助理切入，先验证自己是否能承受持续产出与反馈压力。',
@@ -24,8 +22,7 @@ export const careers: Career[] = [
     expertAnswers: ['岗位名字一样，工作可能天差地别。有的做品牌，有的实际是销售获客，面试一定问清考核指标和资源。', '作品通常比学校标签更容易让人看见。准备真实内容和复盘，别只拿阅读量截图，要说清你具体做了什么。', '最容易后悔的是喜欢表达，却不喜欢被数据考核。AI 能快速生成初稿，但选题、核实和对业务负责还是人的事。'],
   },
   {
-    id: 'data-analyst', title: '数据分析师', salary: '月薪 10k–24k', salaryMid: 17, aiRisk: '中', riskScore: 55,
-    backgroundTags: ['统计', '数学', '计算机', '数据', 'sql', 'python', 'excel'],
+    id: 'data-analyst', title: '数据分析师', aiRisk: '中', riskScore: 55,
     realScene: '每天重复跑数据、核对口径、维护报表；做模型的时间，可能比跟业务确认“这个数怎么算”少。',
     tasks: ['重复跑数据与维护报表', '用 SQL 排查指标异常', '沟通业务口径与行动建议'], conflictTags: ['boring'],
     fallback: '从业务运营、报表支持岗位出发，积累对指标与业务流程的理解。',

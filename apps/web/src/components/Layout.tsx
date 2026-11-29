@@ -1,47 +1,65 @@
+import { ArrowUpRight, Menu, MessageCircle, Route, X } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
-import { ArrowUpRight, Compass, Route, ShieldCheck, Sparkles, Waypoints } from 'lucide-react';
 import clsx from 'clsx';
+import InteractiveSpaceBackdrop from './InteractiveSpaceBackdrop';
+import JourneySidebar from './JourneySidebar';
 import { useAppContext } from '../context/AppContext';
+import { getJourneyProgress } from '../utils/journey';
+import { useDeviceCapabilities } from '../utils/device';
 
-const stages = [
-  { path: '/survey', label: '知己', detail: '厘清自己', icon: Sparkles },
-  { path: '/explore', label: '知彼', detail: '看清职业', icon: Compass },
-  { path: '/result', label: '知行', detail: '开始验证', icon: Waypoints },
-  { path: '/safeguard', label: '护航', detail: '持续复盘', icon: ShieldCheck },
-];
+function Brand() {
+  return <Link to="/" className="flex shrink-0 items-center gap-3" aria-label="PathMap 首页">
+    <span className="grid size-9 place-items-center rounded-xl bg-[#6FFF00]/10 text-[#6FFF00]"><Route size={19} /></span>
+    <span><span className="block text-base font-semibold tracking-tight">PathMap<span className="text-[#6FFF00]">.</span></span><span className="hidden text-[10px] text-white/35 sm:block">CAREER DECISION STUDIO</span></span>
+  </Link>;
+}
 
 export default function Layout() {
   const { pathname } = useLocation();
-  const { userProfile, experiences, plan, reviewRecords } = useAppContext();
-  const dark = pathname === '/' || pathname === '/survey';
-  const currentPath = pathname === '/review' ? '/safeguard' : pathname;
-  const stageIndex = stages.findIndex(stage => stage.path === currentPath);
-  const completeThrough = reviewRecords.length ? 3 : experiences.length ? 2 : plan ? 2 : userProfile.major ? 1 : 0;
+  const { userProfile, selectedCareerIds, plan, reviewRecords } = useAppContext();
+  const { lowEnd } = useDeviceCapabilities();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const isHome = pathname === '/';
+  const currentPath = pathname === '/review' ? '/safeguard' : pathname === '/mentor' ? '/explore' : pathname === '/assessment' ? '/survey' : pathname.startsWith('/careers') ? '/explore' : pathname;
+  const progress = getJourneyProgress({ userProfile, selectedCareerIds, plan, reviewRecords });
+  useEffect(() => { setMenuOpen(false); }, [pathname]);
+  useEffect(() => {
+    if (!menuOpen) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = previous; };
+  }, [menuOpen]);
 
-  return (
-    <div className={clsx('min-h-screen', dark ? 'bg-night text-white' : 'bg-canvas text-ink')}>
-      <header className={clsx('relative z-10 border-b', dark ? 'border-white/10' : 'border-slate-200 bg-white/80 backdrop-blur')}>
-        <div className="mx-auto flex h-[4.5rem] max-w-[1440px] items-center justify-between px-5 sm:px-8 lg:px-12">
-          <Link to="/" className="flex shrink-0 items-center gap-3" aria-label="PathMap 首页">
-            <span className={clsx('grid size-9 place-items-center rounded-xl', dark ? 'bg-teal-300/10 text-teal-200' : 'bg-teal-700 text-white')}><Route size={19} /></span>
-            <span><span className="block text-base font-semibold tracking-tight">PathMap<span className="text-teal-500">.</span></span><span className={clsx('hidden text-[10px] sm:block', dark ? 'text-slate-500' : 'text-slate-400')}>CAREER DECISION STUDIO</span></span>
-          </Link>
-          <nav aria-label="决策流程" className="ml-4 flex items-center gap-1 overflow-x-auto sm:gap-2">
-            {stages.map((stage, index) => {
-              const Icon = stage.icon;
-              const active = currentPath === stage.path;
-              const complete = index < completeThrough;
-              return <Link key={stage.path} to={stage.path} aria-current={active ? 'step' : undefined} className={clsx('group flex shrink-0 items-center gap-2 rounded-xl px-2.5 py-2 transition sm:px-3.5', active ? dark ? 'bg-white/10 text-white' : 'bg-teal-50 text-teal-900' : dark ? 'text-slate-400 hover:bg-white/5 hover:text-white' : 'text-slate-500 hover:bg-slate-50 hover:text-slate-900')}>
-                <span className={clsx('grid size-7 place-items-center rounded-lg', active ? dark ? 'bg-teal-300 text-slate-950' : 'bg-teal-700 text-white' : complete ? dark ? 'bg-teal-300/10 text-teal-200' : 'bg-teal-100 text-teal-800' : dark ? 'bg-white/5 text-slate-500' : 'bg-slate-100 text-slate-400')}><Icon size={14}/></span>
-                <span className="text-left"><span className="block text-xs font-medium">{stage.label}<span className="ml-1 hidden font-normal opacity-60 md:inline">{stage.detail}</span></span><span className={clsx('mt-0.5 hidden font-mono text-[9px] tracking-wider sm:block', active ? 'opacity-60' : 'opacity-40')}>0{index + 1}</span></span>
-              </Link>;
-            })}
-          </nav>
-          <Link to="/" className={clsx('ml-2 hidden items-center gap-1.5 text-xs transition hover:text-teal-600 xl:flex', dark ? 'text-slate-400' : 'text-slate-500')}>总览<ArrowUpRight size={13}/></Link>
+  return <div className="relative min-h-screen bg-[#010828] text-[#EFF4FF]">
+    {!isHome && <div className="pointer-events-none fixed inset-0 overflow-hidden bg-[linear-gradient(180deg,#06102a_0%,#030b20_100%)]">
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_82%_12%,rgba(100,116,160,.12),transparent_32%),radial-gradient(circle_at_12%_86%,rgba(71,85,125,.08),transparent_28%)]" />
+      {!lowEnd && <><div className="orbit-ring orbit-ring-one" /><div className="orbit-ring orbit-ring-two" /><InteractiveSpaceBackdrop /></>}
+      <div className="space-texture" />
+    </div>}
+
+    {isHome ? <header className="absolute inset-x-0 top-0 z-40 border-b border-white/10 bg-[#010828]/35 backdrop-blur-md">
+      <div className="mx-auto flex h-[4.5rem] max-w-[1831px] items-center justify-between px-5 sm:px-8 lg:px-12">
+        <Brand />
+        <div className="flex items-center gap-2">
+          {progress.overviewUnlocked && <Link to="/overview" className="hidden items-center gap-1.5 rounded-full px-3 py-2 text-xs text-white/50 transition hover:text-[#6FFF00] sm:flex">总览<ArrowUpRight size={13} /></Link>}
+          <Link to="/mentor" className="flex items-center gap-1.5 rounded-full border border-[#6FFF00]/20 px-3 py-2 text-xs font-medium text-[#6FFF00] transition hover:bg-white/5"><MessageCircle size={14} /><span className="hidden sm:inline">问导师</span></Link>
         </div>
+      </div>
+    </header> : <>
+      <div className="fixed inset-y-0 left-0 z-40 hidden lg:block"><JourneySidebar currentPath={currentPath} pathname={pathname} progress={progress} /></div>
+      <header className="sticky top-0 z-40 flex h-16 items-center justify-between border-b border-white/10 bg-[#04102b]/88 px-4 backdrop-blur-2xl lg:hidden">
+        <Brand />
+        <button type="button" onClick={() => setMenuOpen(true)} aria-label="打开生涯控制台" className="grid size-10 place-items-center rounded-xl border border-white/10 bg-white/5 text-white/70"><Menu size={19} /></button>
       </header>
-      {stageIndex >= 0 && <div className={clsx('h-0.5', dark ? 'bg-white/5' : 'bg-slate-200')}><div className="h-full bg-teal-500 transition-all duration-500" style={{ width: ((stageIndex + 1) / stages.length) * 100 + '%' }}/></div>}
-      <main className={clsx(dark ? '' : 'mx-auto max-w-[1440px] px-5 py-8 sm:px-8 sm:py-10 lg:px-12')}><Outlet /></main>
+      {menuOpen && <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="生涯控制台">
+        <button type="button" aria-label="关闭导航" onClick={() => setMenuOpen(false)} className="absolute inset-0 bg-[#010828]/75 backdrop-blur-sm" />
+        <div className="relative h-full w-[min(20rem,88vw)] shadow-2xl"><JourneySidebar currentPath={currentPath} pathname={pathname} progress={progress} onNavigate={() => setMenuOpen(false)} /><button type="button" onClick={() => setMenuOpen(false)} aria-label="关闭导航" className="absolute right-3 top-3 grid size-9 place-items-center rounded-xl bg-white/5 text-white/50"><X size={17} /></button></div>
+      </div>}
+    </>}
+
+    <div className={clsx(!isHome && 'lg:pl-72')}>
+      <main className={clsx('space-main relative z-10', isHome ? '' : 'mx-auto max-w-[1500px] px-5 py-8 sm:px-8 sm:py-10 xl:px-12')}><Outlet /></main>
     </div>
-  );
+  </div>;
 }

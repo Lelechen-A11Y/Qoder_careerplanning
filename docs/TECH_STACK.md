@@ -13,15 +13,32 @@
 | 图标 | Lucide React | 导航、任务、状态和行动按钮图标 |
 | 条件样式 | clsx | 底线冲突、可行路径、选中和禁用状态 |
 | 跨页状态 | React Context + `useState` | 画像、候选、计划、微体验、复盘和本地服务意向 |
-| 本地留存 | `localStorage` + Zod 运行时校验 + 版本封装 | 旧数据兼容与逐键安全降级；仅当前浏览器留存，不提供账号、云同步或恢复 |
-| 图形与分析 | Tailwind/CSS + 本地规则纯函数 | 薪资区间、风险对比、背景/偏好加权评分、期望薪资扣分、硬底线否决；不引入重型图表库 |
-| 测试/质量 | Vitest + Testing Library/jsdom + `tsc -b` + Vite production build | Agent、推荐、问卷交互和存储降级回归；严格类型检查、按路由懒加载与 vendor 拆包 |
+| 本地留存 | 封装的 `localStorage` | 仅当前浏览器的数据留存，不提供账号、云同步或恢复 |
+| 图形与分析 | Tailwind/CSS + 本地规则纯函数 | 薪资区间、风险对比、偏好排序、硬底线校验；不引入重型图表库 |
+| 测试/质量 | Vitest + `tsc -b` + Vite production build | Agent 意图、召回和护栏规则单测；严格类型检查与生产构建 |
 
 ## 智能体当前实现
 
 当前职业助手是**本地检索式 Agent 演示**，不调用模型、不连接网络。`src/agent/careerAgent.ts` 将流程拆为意图分类、职业/意图过滤、关键词召回、护栏检查、结构化输出；回答带演示资料名、更新时间和适用范围。薪资、市场趋势和学历门槛资料不足时会明确限制推断并建议人工核验；具体院校推荐、适配度裁决和就业/收入保证直接转人工。最近 5 轮以浏览器本地存储保存，并可结合画像底线做风险提醒。
 
 流式视觉通过异步分段展示本地检索结果，不是 SSE 或模型 token 流。Agent 对话按需懒加载。`src/data/agentKnowledge.ts` 里的资料全部标注为 PathMap 演示样本，不能作为市场事实引用。核心规则有 Vitest 单元测试。
+
+## 生涯参谋（Mentor Agent，`/mentor`）
+
+这是跨职业、全局规划的模型模块，与上面的本地职业助手并存、互不依赖。
+
+| 层 | 实现 | 说明 |
+| --- | --- | --- |
+| 前端 | `src/pages/Mentor.tsx` + `src/agent/mentorClient.ts` | 只请求同源 `/api/mentor/chat`，浏览器内无任何密钥 |
+| 代理 | `agent-host/mentorProxy.ts`（Vite 插件） | Node 侧读取 `DEEPSEEK_API_KEY`，校验、限流、确定性多导师路由、危机旁路、SSE 分块 |
+| 导师方法 | `src/agent/mentorCatalog.ts` + `agent-host/mentorSkills.ts` | 共享目录只含标签与路由；服务端注入所选导师方法块和多人协作协议 |
+| 领域研究 | `agent-host/mentorResearch.ts` + Tavily Search | 按专业/目标岗位检索公开网页，模型用 JSON Schema 提炼有来源的人物方法；失败明确降级 |
+| 模型 | DeepSeek `deepseek-chat`，`stream: false` | 人物研究使用结构化输出，最终回答仍为完整文本并转 SSE；通过 `DEEPSEEK_BASE_URL` / `DEEPSEEK_MODEL` 可替换 |
+
+页面默认只启用“算账定路”层；出现情绪、价值或家庭信号时再追加“安顿内心”层。填写目标岗位或已有专业时，会尝试联网补充领域人物的公开方法，并要求与固定导师交叉验证；没有检索配置时明确降级。提示词与响应头输出同时约束事实、结果、院校推荐和群体表述；危机输入绕过模型直接返回安全支持。提示词与架构细节见 `docs/MENTOR_AGENT.md`。
+
+需要说明的边界：代理挂在 dev server 上，`vite build` 的静态产物不包含它；限流是进程内存级；联网研究依赖 `TAVILY_API_KEY` 与额度，只补充公开人物观点，不替代官方就业数据。上线必须替换为 BFF（鉴权、按用户限流、密钥托管、检索注入、输出审核），前端契约可保持不变。
+
 
 未来升级时可保持 `AgentResponse` / `AgentMessage` 的界面契约：Next.js Route Handler 或 BFF 负责鉴权、限流和 SSE，再转发 FastAPI；Python 服务用 LangGraph 承载分类、检索、相关性评估、生成、护栏和人工升级节点。只有导入并审核过来源的资料才进入 pgvector/Qdrant。Redis 会话与 PostgreSQL 用户记忆应在获得用户同意后启用；LLM 密钥只保存在服务端。现有 React 对话窗口可把本地 `runCareerAgent` 适配器替换成远端流式适配器。
 

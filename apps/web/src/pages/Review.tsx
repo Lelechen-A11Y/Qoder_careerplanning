@@ -5,6 +5,7 @@ import { useAppContext } from '../context/AppContext';
 import { careers } from '../data/mockData';
 import { getData } from '../utils/storage';
 import { reviewVerdict } from '../utils/decision';
+import { trackEvent } from '../utils/analytics';
 import type { ReviewRecord, ThirtyDayPlan } from '../types';
 
 const planKey = 'pathmap-30-day-plan';
@@ -30,6 +31,7 @@ export default function Review() {
     setResult(verdict);
     const record: ReviewRecord = { careerId: plan?.careerIds.join(',') ?? 'career-exploration', status: 'completed', answers: prompts.map(prompt => `${prompt.title} ${answers[prompt.id]}`), createdAt: new Date().toISOString(), verdict: verdict.title };
     setReviewRecords(current => [record, ...current]);
+    trackEvent('review_completed', { status: verdict.title });
   };
   return <div className="mx-auto max-w-3xl space-y-8 pb-16"><header><p className="eyebrow">30-DAY REVIEW</p><h1 className="mt-4 text-3xl font-semibold">不是给自己打分。<br/><span className="text-slate-400">是让证据替你说话。</span></h1><p className="mt-4 text-sm leading-7 text-slate-500">排除不适合，也是一种有效进展。没有按计划完成的部分，同样值得如实记录。</p></header>
     {plan && <section className="surface p-6"><div className="flex justify-between gap-4"><div><p className="eyebrow">ACTIVE EXPERIMENT</p><h2 className="mt-2 font-semibold">计划方向</h2></div><span className="text-xs text-slate-400">复盘节点 {plan.reviewAt ?? '未设定'}</span></div><p className="mt-3 text-sm text-slate-600">{careersInPlan.map(career => career.title).join('、') || '综合探索'}</p><p className="mt-3 text-xs leading-5 text-slate-500">退出条件：{plan.exitConditions?.join('；') ?? '遇到底线、资格门槛或预算限制时暂停。'}</p></section>}

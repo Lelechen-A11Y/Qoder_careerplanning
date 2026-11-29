@@ -1,72 +1,93 @@
 import { describe, expect, it } from 'vitest';
+import { getCompatibleDecisionScenarios, getDefaultDecisionScenario, normalizeUserProfile } from '../data/productData';
 import { careers } from '../data/mockData';
-import type { UserProfile } from '../types';
-import { assessCareer, selectPlanCareers } from './decision';
+import type { Career, UserProfile } from '../types';
+import { assessCareer, isCostWithinBudget, rankCareers } from './decision';
+import { filterCareersByBottomLines } from './ruleEngine';
 
-const profile: UserProfile = { major: '统计学', stage: '大学阶段', preferences: [], bottomLines: [] };
+const now = new Date('2026-11-28T12:00:00Z');
+const baseProfile: UserProfile = {
+  major: '生物科学',
+  stage: 'college',
+  decisionScenario: 'direction-uncertainty',
+  bottomLines: [],
+  preferences: [],
+  weeklyHours: 10,
+};
 
-describe('plan career selection', () => {
-  it('keeps user selections in their chosen order', () => {
-    expect(selectPlanCareers(careers, profile, ['new-media-operations', 'data-analyst']).map(career => career.id))
-      .toEqual(['new-media-operations', 'data-analyst']);
+describe('decision scenario model', () => {
+  it('migrates legacy stage and decision goal into separate fields', () => {
+    const profile = normalizeUserProfile({ major: '统计学', stage: '大学阶段', decisionGoal: 'choice', bottomLines: [], preferences: [] });
+    expect(profile.stage).toBe('college');
+    expect(profile.decisionScenario).toBe('exam-education-employment');
   });
 
-  it('excludes a previously selected career after boundaries change', () => {
-    const result = selectPlanCareers(careers, { ...profile, bottomLines: ['boring'] }, ['data-analyst']);
-    expect(result.map(career => career.id)).toEqual(['new-media-operations']);
+  it('uses the legacy selected scenario when the profile has no scenario', () => {
+    const profile = normalizeUserProfile({ major: '运营', stage: '已工作', bottomLines: [], preferences: [] }, 'working');
+    expect(profile.stage).toBe('employed');
+    expect(profile.decisionScenario).toBe('role-mismatch');
   });
 
-  it('returns no recommendations when every career conflicts', () => {
-    expect(selectPlanCareers(careers, { ...profile, bottomLines: ['boring', 'copywriting'] }, ['data-analyst']))
-      .toEqual([]);
-  });
-
-  it('uses preferences for fallback selection and ignores unknown or duplicate IDs', () => {
-    const result = selectPlanCareers(careers, { ...profile, preferences: ['growth'] }, ['missing', 'data-analyst', 'data-analyst']);
-    expect(result.map(career => career.id)).toEqual(['data-analyst', 'bioinformatics']);
+  it('replaces an incompatible scenario with the stage default', () => {
+    const profile = normalizeUserProfile({ major: '未定', stage: 'high-school', decisionScenario: 'role-mismatch', bottomLines: [], preferences: [] });
+    expect(profile.decisionScenario).toBe('direction-uncertainty');
+    expect(getCompatibleDecisionScenarios('high-school').map(item => item.id)).toEqual(['direction-uncertainty']);
+    expect(getDefaultDecisionScenario('employed')).toBe('role-mismatch');
   });
 });
 
-describe('weighted career assessment', () => {
-  it('adds 20 once for matching background and 10 per distinct preference', () => {
-    const result = assessCareer(careers[2], { ...profile, strengths: 'SQL、Python', preferences: ['income', 'research', 'research'] });
-    expect(result.score).toBe(40);
-    expect(result.matches).toEqual(['income', 'research']);
+describe('recommendation engine', () => {
+  it('excludes a career when it conflicts with a hard bottom line', () => {
+    const result = assessCareer(careers[0], { ...baseProfile, bottomLines: ['boring'] }, now);
+    expect(result.status).toBe('excluded');
+    expect(result.exclusionType).toBe('bottom-line');
+    expect(result.conflicts).toContain('无法忍受枯燥');
+    expect(result.reasons).toContainEqual(expect.objectContaining({ layer: 'bottom-line', tone: 'negative' }));
   });
 
-  it('matches skills without awarding points for a single letter inside another word', () => {
-    expect(assessCareer(careers[0], { ...profile, major: 'research' }).score).toBe(0);
-    expect(assessCareer(careers[0], { ...profile, major: 'R 语言' }).score).toBe(20);
-    expect(assessCareer(careers[2], { ...profile, major: '未确定', strengths: 'ＳＱＬ' }).score).toBe(20);
+  it('checks budget against structured verification cost', () => {
+    expect(isCostWithinBudget('low', 'free')).toBe(true);
+    expect(isCostWithinBudget('low', 'low')).toBe(true);
+    expect(isCostWithinBudget('low', 'medium')).toBe(false);
+    expect(isCostWithinBudget('medium', 'medium')).toBe(true);
+    expect(isCostWithinBudget(undefined, 'high')).toBe(true);
   });
 
-  it('vetoes a conflict even when background and all preferences match', () => {
-    const result = assessCareer(careers[2], { ...profile, bottomLines: ['boring'], preferences: ['income', 'research', 'structure'] });
-    expect(result.eligible).toBe(false);
-    expect(result.score).toBe(-100);
-    expect(result.conflicts).toEqual(['无法忍受枯燥']);
+  it('marks a career conditional when weekly time is insufficient', () => {
+    const result = assessCareer(careers[0], { ...baseProfile, weeklyHours: 2 }, now);
+    expect(result.status).toBe('conditional');
+    expect(result.warnings.join(' ')).toContain('每周可投入 2 小时');
   });
 
-  it('compares yuan per month to the salary midpoint in thousands, deducting only below expectation', () => {
-    expect(assessCareer(careers[2], { ...profile, expectedSalary: 17000 }).score).toBe(20);
-    expect(assessCareer(careers[2], { ...profile, expectedSalary: 17001 }).score).toBe(0);
-    expect(assessCareer(careers[2], { ...profile, expectedSalary: 0 }).score).toBe(20);
-    expect(assessCareer(careers[2], profile).score).toBe(20);
+  it('marks a career conditional when the verification window is too short', () => {
+    const result = assessCareer(careers[0], { ...baseProfile, deadline: '2026-12-05' }, now);
+    expect(result.status).toBe('conditional');
+    expect(result.warnings.join(' ')).toContain('短于形成首轮证据所需的 4 周');
   });
 
-  it('changes recommendation order when a background match outweighs one preference', () => {
-    const result = selectPlanCareers(careers, { ...profile, major: '新闻传播', preferences: ['growth'] }, []);
-    expect(result[0].id).toBe('new-media-operations');
+  it('uses decision scenario fit as an explainable ranking factor', () => {
+    const result = assessCareer(careers[0], { ...baseProfile, stage: 'employed', decisionScenario: 'role-mismatch' }, now);
+    expect(result.status).toBe('conditional');
+    expect(result.reasons).toContainEqual(expect.objectContaining({ title: '场景匹配较弱', tone: 'warning' }));
   });
 
-  it('does not mutate frozen inputs while ranking', () => {
-    const candidates = structuredClone(careers);
-    const user = structuredClone(profile);
-    candidates.forEach(career => { Object.freeze(career.backgroundTags); Object.freeze(career.conflictTags); Object.freeze(career); });
-    Object.freeze(candidates); Object.freeze(user.bottomLines); Object.freeze(user.preferences); Object.freeze(user);
-    const ids = Object.freeze(['data-analyst']);
-    const before = JSON.stringify({ candidates, user });
-    expect(selectPlanCareers(candidates, user, [...ids])[0].id).toBe('data-analyst');
-    expect(JSON.stringify({ candidates, user })).toBe(before);
+  it('does not use unsourced compensation as an implicit tie-breaker', () => {
+    expect(careers.every(career => !('salary' in career))).toBe(true);
+    const ranked = rankCareers(careers, baseProfile, now);
+    const mediaIndex = ranked.findIndex(item => item.career.id === 'new-media-operations');
+    const bioIndex = ranked.findIndex(item => item.career.id === 'bioinformatics');
+    expect(mediaIndex).toBeLessThan(bioIndex);
+  });
+
+  it('surfaces low evidence confidence and unknown qualification gates', () => {
+    const result = assessCareer(careers[2], baseProfile, now);
+    expect(result.evidenceConfidence).toBe('low');
+    expect(result.unknowns.join(' ')).toContain('演示样本');
+    expect(result.unknowns.join(' ')).toContain('SQL');
+  });
+
+  it('keeps bottom-line filtering based on canonical conflict tags', () => {
+    const career: Career = { ...careers[0], tasks: ['写代码'], conflictTags: ['boring'] };
+    expect(filterCareersByBottomLines([career], ['boring'])).toHaveLength(0);
   });
 });

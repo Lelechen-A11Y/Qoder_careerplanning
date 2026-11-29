@@ -35,9 +35,7 @@ export function runCareerAgent(question: string, career: Career, profile?: UserP
   const followUp = question.length < 14 || /^(那|这个|它|还有|继续|具体呢|为什么)/.test(question.trim());
   const context = followUp ? previousQuestion : '';
   const directIntent = classifyIntent(question);
-  const explicitOverview = intentRules.find(rule => rule.intent === 'overview')!
-    .terms.some(term => question.toLocaleLowerCase().includes(term));
-  const intent = directIntent === 'overview' && context && !explicitOverview ? classifyIntent(context) : directIntent;
+  const intent = directIntent === 'overview' && context ? classifyIntent(context) : directIntent;
   const retrievalQuery = `${question} ${context}`;
   const trace = ['识别问题意图', '按职业与意图检索演示知识库'];
   if (intent === 'handoff') {
@@ -61,7 +59,7 @@ export function runCareerAgent(question: string, career: Career, profile?: UserP
 }
 
 export async function* streamLocalAnswer(answer: string, chunkSize = 18): AsyncGenerator<string> {
-  const chunks = answer.match(new RegExp(`.{1,${chunkSize}}`, 'gsu')) ?? [answer];
+  const chunks = answer.match(new RegExp(`.{1,${chunkSize}}`, 'gu')) ?? [answer];
   for (const chunk of chunks) {
     await new Promise(resolve => setTimeout(resolve, 24));
     yield chunk;

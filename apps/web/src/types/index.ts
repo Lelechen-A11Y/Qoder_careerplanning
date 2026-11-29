@@ -1,9 +1,14 @@
+import type { MentorLayer, MentorRouteMetadata, MentorScenarioId } from '../agent/mentorCatalog';
+import type { MentorResearchResult } from '../agent/mentorResearchTypes';
+
+export type LifeStageId = 'high-school' | 'college' | 'job-seeking' | 'employed';
+export type DecisionScenarioId = 'major-remediation' | 'direction-uncertainty' | 'exam-education-employment' | 'role-mismatch';
+
 export interface UserProfile {
   major: string;
-  stage: string;
+  stage: LifeStageId | '';
+  decisionScenario?: DecisionScenarioId;
   bottomLines: string[];
-  /** 区分新用户默认的 [] 与明确选择的“无底线”。 */
-  bottomLinesAnswered?: boolean;
   preferences: string[];
   deadline?: string;
   subjects?: string;
@@ -12,23 +17,17 @@ export interface UserProfile {
   schoolTier?: string;
   budget?: string;
   weeklyHours?: number;
-  decisionGoal?: string;
   workStyle?: string;
-  /** 期望月薪，单位：人民币元；不填写则不参与薪资评分。 */
-  expectedSalary?: number;
 }
 
 export interface Career {
   id: string;
   title: string;
   tasks: string[];
-  salary: string;
   aiRisk: string;
   realScene: string;
-  salaryMid: number;
   riskScore: number;
   conflictTags: string[];
-  backgroundTags?: string[];
   fallback: string;
   crossover: string;
   experiment: string[];
@@ -77,6 +76,7 @@ export interface AgentSource {
   sourceName: string;
   asOf: string;
   scope: string;
+  url?: string;
 }
 
 export interface AgentMessage {
@@ -88,6 +88,13 @@ export interface AgentMessage {
   sources?: AgentSource[];
   trace?: string[];
   handoff?: boolean;
+  agentSkillId?: string;
+  agentSkillLabel?: string;
+  mentors?: MentorRouteMetadata['mentors'];
+  research?: MentorResearchResult;
+  scenario?: MentorScenarioId;
+  scenarioLabel?: string;
+  layers?: MentorLayer[];
 }
 
 export interface AgentResponse {
