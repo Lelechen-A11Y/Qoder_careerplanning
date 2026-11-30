@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useReducedMotion } from 'framer-motion';
 import type { EChartsOption } from 'echarts';
+import type { EChartsType } from 'echarts/core';
 import clsx from 'clsx';
 import { useDeviceCapabilities } from '../utils/device';
 
@@ -12,7 +13,7 @@ export default function EChart({ option, height = 280, className, label = 'Êï∞Êç
   fallback?: ReactNode;
 }) {
   const container = useRef<HTMLDivElement>(null);
-  const chartRef = useRef<import('echarts').ECharts | null>(null);
+  const chartRef = useRef<EChartsType | null>(null);
   const reduce = useReducedMotion();
   const { lowEnd } = useDeviceCapabilities();
   const [failed, setFailed] = useState(false);
@@ -21,7 +22,7 @@ export default function EChart({ option, height = 280, className, label = 'Êï∞Êç
     if (lowEnd) return;
     let disposed = false;
     let observer: ResizeObserver | undefined;
-    void import('echarts').then(({ init }) => {
+    void import('./echartsRuntime').then(({ init }) => {
       if (disposed || !container.current) return;
       try {
         chartRef.current = init(container.current, undefined, { renderer: 'canvas' });

@@ -9,8 +9,8 @@ export default {
         neon: '#6FFF00',
       },
       fontFamily: {
-        display: ['Anton', '"Noto Sans SC"', 'sans-serif'],
-        script: ['Condiment', 'cursive'],
+        display: ['Impact', 'Haettenschweiler', '"Arial Narrow Bold"', '"Noto Sans SC"', 'sans-serif'],
+        script: ['"Brush Script MT"', '"Segoe Script"', 'cursive'],
       },
     },
   },

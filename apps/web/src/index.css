@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 :root {
-  font-family: "Noto Sans SC", Inter, "Microsoft YaHei", sans-serif;
+  font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", Inter, sans-serif;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -19,7 +19,7 @@ body {
 }
 
 .home-shell {
-  font-family: "Noto Sans SC", Inter, "Microsoft YaHei", sans-serif;
+  font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", Inter, sans-serif;
 }
 
 .glass-panel,
