@@ -4,6 +4,7 @@ import { streamExperienceFeedback } from '../agent/mentorClient';
 import { trackEvent } from '../utils/analytics';
 import { careerDetails } from '../data/productData';
 import { useAppContext } from '../context/AppContext';
+import { isStaticDemo, staticDemoMessage } from '../utils/deployment';
 import type { AgentSource, Career, ExperienceRecord } from '../types';
 
 export default function ExperiencePanel({ career }: { career: Career }) {
@@ -23,6 +24,7 @@ export default function ExperiencePanel({ career }: { career: Career }) {
   useEffect(() => () => abortRef.current?.abort(), []);
 
   const askFeedback = async () => {
+    if (isStaticDemo) { setFeedbackError(staticDemoMessage); return; }
     if (output.trim().length < 10 || feedbackBusy) return;
     setFeedbackBusy(true);
     trackEvent('ai_feedback_requested', { careerId: career.id });
@@ -56,7 +58,7 @@ export default function ExperiencePanel({ career }: { career: Career }) {
     <fieldset className="mt-5"><legend className="text-sm font-medium">做完后的精力状态</legend><div className="mt-3 flex flex-wrap gap-2">{([['energized', '更有投入感'], ['neutral', '可以接受'], ['drained', '明显被消耗']] as const).map(([value, label]) => <label key={value} className={`cursor-pointer rounded-xl border px-4 py-3 text-sm ${energy === value ? 'border-teal-600 bg-teal-50' : 'border-slate-200'}`}><input type="radio" name={`energy-${career.id}`} checked={energy === value} onChange={() => { setEnergy(value); setSaved(false); }} className="mr-2 accent-teal-700" />{label}</label>)}</div></fieldset>
     <label className="mt-5 flex items-center gap-3 text-sm text-slate-600"><input type="checkbox" checked={crossed} onChange={event => { setCrossed(event.target.checked); setSaved(false); }} className="size-4 accent-rose-600" />这次任务触碰了我的底线</label>
     <div className="mt-6 rounded-2xl border border-slate-200 bg-slate-50 p-4">
-      <div className="flex flex-wrap items-center justify-between gap-3"><div><p className="flex items-center gap-2 text-sm font-medium"><Sparkles size={15} className="text-teal-700" />AI 体验反馈</p><p className="mt-1 text-xs leading-5 text-slate-500">只分析这份产出，不替你决定职业，也不作就业预测。</p></div>{feedbackBusy ? <button type="button" onClick={() => abortRef.current?.abort()} className="button-secondary"><Square size={13} />停止生成</button> : <button type="button" disabled={output.trim().length < 10} onClick={() => void askFeedback()} className="button-secondary disabled:cursor-not-allowed disabled:opacity-40"><Sparkles size={14} />获取反馈</button>}</div>
+      <div className="flex flex-wrap items-center justify-between gap-3"><div><p className="flex items-center gap-2 text-sm font-medium"><Sparkles size={15} className="text-teal-700" />AI 体验反馈</p><p className="mt-1 text-xs leading-5 text-slate-500">{isStaticDemo ? '静态演示版未启用 AI 反馈，体验内容仍可保存在本机。' : '只分析这份产出，不替你决定职业，也不作就业预测。'}</p></div>{feedbackBusy ? <button type="button" onClick={() => abortRef.current?.abort()} className="button-secondary"><Square size={13} />停止生成</button> : <button type="button" disabled={isStaticDemo || output.trim().length < 10} onClick={() => void askFeedback()} className="button-secondary disabled:cursor-not-allowed disabled:opacity-40"><Sparkles size={14} />{isStaticDemo ? '静态演示不可用' : '获取反馈'}</button>}</div>
       {feedbackBusy && !feedback && <p className="mt-4 flex items-center gap-2 text-xs text-slate-500"><LoaderCircle size={14} className="animate-spin" />正在核对任务与产出…</p>}
       {feedback && <p className="mt-4 whitespace-pre-wrap text-sm leading-7 text-slate-600">{feedback}</p>}
       {feedbackSources.length > 0 && <div className="mt-3 flex flex-wrap gap-1.5">{feedbackSources.map(source => <span key={source.id} title={`${source.sourceName} · ${source.asOf}`} className="rounded-md border border-slate-200 bg-white px-2 py-1 text-[10px] text-slate-400">来源 · {source.title}</span>)}</div>}

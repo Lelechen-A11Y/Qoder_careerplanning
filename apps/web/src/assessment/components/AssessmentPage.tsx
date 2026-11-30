@@ -15,6 +15,7 @@ import type { Answers, AssessmentConfig, AssessmentReport, GeneratedAssessment, 
 import { generateAssessment, availableQuestionCount, minimumQuestionCount } from "../services/questionGenerator";
 import { scoreAssessment, validAnswerCount } from "../services/scoringEngine";
 import { clearDraft, loadDraft, saveDraft } from "../services/storage";
+import { isStaticDemo } from "../../utils/deployment";
 
 const ALL_MODULES = MODULES.map(module => module.id);
 const CAREER_AWARE_COUNT = 60;
@@ -76,6 +77,7 @@ export function AssessmentPage() {
   }));
 
   const runAnalysis = async () => {
+    if (isStaticDemo) { setError("当前为静态演示版，AI 综合分析需要服务端支持，暂未启用。"); return; }
     if (!report || analysisLoading) return;
     const controller = new AbortController();
     abortRef.current = controller;
@@ -213,8 +215,8 @@ export function AssessmentPage() {
         <div className="mt-5 flex gap-3 rounded-2xl border border-amber-300/25 bg-amber-400/5 p-4 text-xs leading-6 text-amber-100/80"><ShieldCheck size={17} className="mt-0.5 shrink-0" /><p>{report.disclaimer}</p></div>
       </div>
       <div className="flex flex-col justify-between gap-6 border-t border-white/10 p-6 lg:border-l lg:border-t-0">
-        <div><p className="eyebrow">下一步</p><h2 className="mt-3 text-lg font-semibold">把倾向变成可验证证据</h2><p className="mt-2 text-xs leading-6 text-slate-400">报告已保存在本机，并会以脱敏结构带入「问导师」。不会上传原始答案。</p></div>
-        <div className="flex flex-col gap-2"><Link to="/mentor" className="button-primary"><Sparkles size={16} />带画像问导师</Link><Link to="/survey" className="button-secondary"><ArrowLeft size={16} />返回知己</Link></div>
+        <div><p className="eyebrow">下一步</p><h2 className="mt-3 text-lg font-semibold">把倾向变成可验证证据</h2><p className="mt-2 text-xs leading-6 text-slate-400">{isStaticDemo ? '报告已保存在本机；静态演示版未开放 AI 导师，但本地职业探索建议仍可使用。' : '报告已保存在本机，并会以脱敏结构带入「问导师」。不会上传原始答案。'}</p></div>
+        <div className="flex flex-col gap-2"><Link to="/mentor" className="button-primary"><Sparkles size={16} />{isStaticDemo ? '查看导师功能说明' : '带画像问导师'}</Link><Link to="/survey" className="button-secondary"><ArrowLeft size={16} />返回知己</Link></div>
       </div>
     </section>
     {insights && <>
@@ -238,12 +240,12 @@ export function AssessmentPage() {
           <p className="mt-5 text-[11px] leading-6 text-slate-500">{insights.decisionBoundary}</p>
         </div>
         <div className="border-t border-white/10 p-6 sm:p-8">
-          <div className="flex flex-wrap items-start justify-between gap-4"><div><p className="eyebrow flex items-center gap-2"><Sparkles size={13} />AI SYNTHESIS</p><h2 className="mt-2 text-2xl font-semibold">AI 综合分析</h2><p className="mt-2 max-w-2xl text-xs leading-6 text-slate-400">让 AI 解释模块之间的联系并细化发展建议；职业探索顺序仍由上面的规则结果决定。</p></div>{analysisLoading ? <button type="button" onClick={() => abortRef.current?.abort()} className="button-secondary"><Square size={14} />停止生成</button> : <button type="button" disabled={!report} onClick={() => void runAnalysis()} className="button-primary"><Sparkles size={16} />{analysis ? "重新生成分析" : "生成 AI 综合分析"}</button>}</div>
+          <div className="flex flex-wrap items-start justify-between gap-4"><div><p className="eyebrow flex items-center gap-2"><Sparkles size={13} />AI SYNTHESIS</p><h2 className="mt-2 text-2xl font-semibold">AI 综合分析</h2><p className="mt-2 max-w-2xl text-xs leading-6 text-slate-400">{isStaticDemo ? '当前静态演示版未启用模型分析，请以上方本地规则生成的职业探索顺序和发展建议为准。' : '让 AI 解释模块之间的联系并细化发展建议；职业探索顺序仍由上面的规则结果决定。'}</p></div>{analysisLoading ? <button type="button" onClick={() => abortRef.current?.abort()} className="button-secondary"><Square size={14} />停止生成</button> : <button type="button" disabled={isStaticDemo || !report} onClick={() => void runAnalysis()} className="button-primary disabled:cursor-not-allowed disabled:opacity-40"><Sparkles size={16} />{isStaticDemo ? '静态演示不可用' : analysis ? "重新生成分析" : "生成 AI 综合分析"}</button>}</div>
           <FormError message={error || undefined} />
           {analysisLoading && !analysis && <div role="status" className="mt-6 flex items-center gap-2 text-sm text-slate-400"><LoaderCircle size={17} className="animate-spin" />正在结合画像与规则结果生成解读…</div>}
           {analysis && <div className="mt-6"><AnalysisText text={analysis} />{analysisLoading && <span className="inline-block h-4 w-1.5 animate-pulse bg-[#6FFF00]" />}</div>}
           {analysisSources.length > 0 && <div className="mt-5 border-t border-white/10 pt-4"><p className="text-xs text-slate-500">本轮参考</p>{analysisSources.map(source => <p key={source.id} className="mt-1 text-[11px] text-slate-500">{source.id} · {source.title} · {source.sourceName} · {source.asOf}</p>)}</div>}
-          <p className="mt-5 text-[11px] leading-6 text-slate-500">AI 可能出错，不提供心理诊断、院校推荐或就业承诺；服务未配置时会显示错误，本地规则建议仍可正常使用。</p>
+          <p className="mt-5 text-[11px] leading-6 text-slate-500">{isStaticDemo ? '静态演示版仅提供本地规则建议，不包含模型生成内容；完整 AI 综合分析需在服务端部署后启用。' : 'AI 可能出错，不提供心理诊断、院校推荐或就业承诺；服务未配置时会显示错误，本地规则建议仍可正常使用。'}</p>
         </div>
       </section>
     </>}

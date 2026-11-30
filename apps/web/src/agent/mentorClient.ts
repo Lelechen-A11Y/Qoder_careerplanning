@@ -2,6 +2,7 @@ import type { AssessmentAgentContext } from '../assessment/types';
 import type { MentorLayerPreference, MentorRouteMetadata, MentorScenarioSelection } from './mentorCatalog';
 import type { MentorResearchFigure, MentorResearchResult, MentorResearchStatus } from './mentorResearchTypes';
 import type { AgentSource } from '../types';
+import { isStaticDemo, staticDemoMessage } from '../utils/deployment';
 
 export interface MentorTurn { role: 'user' | 'assistant'; content: string }
 export interface MentorProfilePayload {
@@ -63,6 +64,7 @@ function readDelta(raw: unknown): string {
 }
 
 async function* streamMentorRequest(path: string, body: unknown, signal?: AbortSignal, callbacks: StreamCallbacks = {}): AsyncGenerator<string> {
+  if (isStaticDemo) throw new Error(staticDemoMessage);
   let response: Response;
   try {
     response = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal });

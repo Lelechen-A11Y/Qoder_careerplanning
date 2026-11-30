@@ -9,6 +9,7 @@ import { routeMentorTeam, type MentorRouteMetadata, type MentorScenarioId } from
 import { useAppContext } from '../context/AppContext';
 import { bottomLineLabels, getDecisionScenario, getLifeStageLabel, preferenceLabels } from '../data/productData';
 import { getData, saveData } from '../utils/storage';
+import { isStaticDemo, staticDemoMessage } from '../utils/deployment';
 import type { AgentMessage, UserProfile } from '../types';
 
 const STORAGE_KEY = 'pathmap-mentor-thread';
@@ -72,6 +73,7 @@ export default function Mentor() {
 
   const ask = async (value: string) => {
     const content = value.trim();
+    if (isStaticDemo) { setError(staticDemoMessage); return; }
     if (!content || busy) return;
     setError(null);
     setQuestion('');
@@ -137,7 +139,7 @@ export default function Mentor() {
         <div>
           <p className="flex items-center gap-2 text-xs tracking-[0.18em] text-[#6FFF00]"><Sparkles size={14} />PATHMAP MENTOR / 05</p>
           <h1 className="mt-3 text-3xl font-semibold tracking-tight text-slate-900">多导师 · 生涯参谋</h1>
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">固定导师先算清信息、规则、成本和风险；再按你的专业或目标岗位检索领域人物的公开方法，交叉验证后再给出下一步。</p>
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">{isStaticDemo ? '当前公开站点为静态演示版，可查看导师能力边界与本地对话历史；AI 对话需要服务端支持，暂未启用。' : '固定导师先算清信息、规则、成本和风险；再按你的专业或目标岗位检索领域人物的公开方法，交叉验证后再给出下一步。'}</p>
         </div>
         {messages.length > 0 && (
           <button type="button" onClick={() => { setMessages([]); saveData(STORAGE_KEY, []); setError(null); }} className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-2 text-xs text-slate-300 hover:border-[#6FFF00]/50 hover:text-[#6FFF00]">
@@ -192,12 +194,18 @@ export default function Mentor() {
         <div ref={chatRef} className="max-h-[58svh] space-y-4 overflow-y-auto pr-1">
           {!messages.length && (
             <div className="rounded-2xl border border-white/10 bg-white/[.04] p-4">
-              <p className="text-sm text-slate-300">别急着问「我这个专业好不好」。先挑一句，或者直接说你现在卡在哪。</p>
-              <div className="mt-3 flex flex-col gap-2">
-                {visibleStarters.map(prompt => (
-                  <button key={prompt} type="button" onClick={() => void ask(prompt)} disabled={busy} className="rounded-xl border border-white/10 px-3 py-2 text-left text-xs leading-5 text-slate-300 transition hover:border-[#6FFF00]/50 hover:text-[#EFF4FF] disabled:opacity-40">{prompt}</button>
-                ))}
-              </div>
+              {isStaticDemo ? <>
+                <p className="text-sm text-slate-300">AI 导师暂未在静态演示版中开放。</p>
+                <p className="mt-2 text-xs leading-6 text-slate-400">{staticDemoMessage}</p>
+                <Link to="/survey" className="mt-4 inline-flex items-center gap-1 text-xs text-[#6FFF00] hover:underline">继续完善我的画像<ArrowRight size={12} /></Link>
+              </> : <>
+                <p className="text-sm text-slate-300">别急着问「我这个专业好不好」。先挑一句，或者直接说你现在卡在哪。</p>
+                <div className="mt-3 flex flex-col gap-2">
+                  {visibleStarters.map(prompt => (
+                    <button key={prompt} type="button" onClick={() => void ask(prompt)} disabled={busy} className="rounded-xl border border-white/10 px-3 py-2 text-left text-xs leading-5 text-slate-300 transition hover:border-[#6FFF00]/50 hover:text-[#EFF4FF] disabled:opacity-40">{prompt}</button>
+                  ))}
+                </div>
+              </>}
             </div>
           )}
 
@@ -226,21 +234,23 @@ export default function Mentor() {
         <FormError message={error ?? undefined} />
         {error?.includes('DEEPSEEK_API_KEY') && <p className="mt-2 text-xs text-rose-100/70">在 apps/web/.env.local 里填 key，重启 dev。</p>}
 
-        <form onSubmit={submit} className="mt-4 flex items-end gap-2 border-t border-white/10 pt-4">
-          <textarea
-            value={question}
-            onChange={event => setQuestion(event.target.value)}
-            onKeyDown={handleKeyDown}
-            rows={2}
-            maxLength={500}
-            placeholder="比如：我妈让我考公，我自己想先工作两年，怎么权衡？"
-            className="min-h-[52px] min-w-0 flex-1 resize-none rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm leading-6 text-white outline-none placeholder:text-slate-500 focus:border-[#6FFF00]/50"
-          />
-          {busy
-            ? <button type="button" onClick={() => abortRef.current?.abort()} aria-label="停止生成" className="grid size-11 shrink-0 place-items-center rounded-xl bg-white/10 text-slate-200 hover:bg-white/20"><Square size={14} /></button>
-            : <button type="submit" disabled={!question.trim()} aria-label="发送问题" className="grid size-11 shrink-0 place-items-center rounded-xl bg-[#6FFF00] text-[#03102a] hover:bg-white disabled:opacity-40"><Send size={16} /></button>}
-        </form>
-        <p className="mt-2 text-center text-[10px] leading-5 text-slate-500">Enter 发送，Shift + Enter 换行。对话只存在这台电脑的浏览器里，刷新不丢，清空即删。参谋不给数字、不做保证，决定权在你。</p>
+        {isStaticDemo ? <div className="mt-4 rounded-2xl border border-amber-300/20 bg-amber-400/5 p-4 text-xs leading-6 text-amber-100/80">静态演示版不发送导师对话。你仍可完成问卷、测评、职业匹配、微体验记录和本地报告导出。</div> : <>
+          <form onSubmit={submit} className="mt-4 flex items-end gap-2 border-t border-white/10 pt-4">
+            <textarea
+              value={question}
+              onChange={event => setQuestion(event.target.value)}
+              onKeyDown={handleKeyDown}
+              rows={2}
+              maxLength={500}
+              placeholder="比如：我妈让我考公，我自己想先工作两年，怎么权衡？"
+              className="min-h-[52px] min-w-0 flex-1 resize-none rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm leading-6 text-white outline-none placeholder:text-slate-500 focus:border-[#6FFF00]/50"
+            />
+            {busy
+              ? <button type="button" onClick={() => abortRef.current?.abort()} aria-label="停止生成" className="grid size-11 shrink-0 place-items-center rounded-xl bg-white/10 text-slate-200 hover:bg-white/20"><Square size={14} /></button>
+              : <button type="submit" disabled={!question.trim()} aria-label="发送问题" className="grid size-11 shrink-0 place-items-center rounded-xl bg-[#6FFF00] text-[#03102a] hover:bg-white disabled:opacity-40"><Send size={16} /></button>}
+          </form>
+          <p className="mt-2 text-center text-[10px] leading-5 text-slate-500">Enter 发送，Shift + Enter 换行。对话只存在这台电脑的浏览器里，刷新不丢，清空即删。参谋不给数字、不做保证，决定权在你。</p>
+        </>}
       </div>
 
       <div className="glass-panel mt-6 rounded-3xl border border-white/10 p-6">
