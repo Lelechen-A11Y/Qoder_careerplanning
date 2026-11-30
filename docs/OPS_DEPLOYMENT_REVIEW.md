@@ -4,6 +4,24 @@
 - 检查范围：仓库卫生、构建与测试、部署形态、运行时行为
 - 结论：代码质量与测试正常（110 个测试全部通过、生产构建成功、无密钥泄漏），但**若以纯静态站点方式部署，核心 AI 功能将全部失效**。下表按严重程度分级，建议在部署前逐项处理。
 
+## 修复状态（2026-11-30）
+
+本次按“Qoder Sites 静态演示版”完成部署前修复；原始检查结论保留作为历史记录，当前状态如下。
+
+| 项目 | 状态 |
+| --- | --- |
+| pnpm 锁文件与依赖清单不一致 | 已同步，`pnpm install --frozen-lockfile` 验证通过 |
+| npm 锁文件残留 | 已删除 |
+| `node_modules` 元数据被跟踪 | 已取消跟踪 40 个文件 |
+| `.gitignore` 忽略 pnpm 锁文件 | 已修正 |
+| 纯静态部署 API 不可用 | 已知能力边界；生产构建启用 `VITE_STATIC_DEMO=true`，职业功能直接本地降级，导师与模型分析明确显示不可用且不发请求 |
+| SPA fallback | 仍需在 Qoder Sites 发布后验证深链刷新 |
+| echarts 体积 | 已改为组件级按需加载，异步 chunk 约 458 KB，gzip 约 156 KB |
+| Google Fonts | 已移除外链，改用本地字体栈 |
+| favicon | 已补充 `apps/web/public/favicon.svg` 并在页面声明 |
+| 反代限流 IP、SSE | 静态演示版不涉及；启用服务端 API 时仍需处理 |
+| 测试与构建 | 111 个测试通过，生产构建通过 |
+
 ## 问题总览
 
 | 级别 | 问题 | 位置 |
@@ -27,8 +45,8 @@
 
 `careerProxy` 与 `mentorProxy` 是 `apply: 'serve'` 的 Vite 插件（`apps/web/vite.config.ts`、`apps/web/agent-host/mentorProxy.ts` 的 `apply: 'serve'`），仅挂载在开发服务器上。
 
-- `vite build` 产出纯静态 `dist/`，部署到静态托管后 `/api/mentor/chat`、`/api/mentor/experience`、`/api/mentor/assessment-analysis`、`/api/career-matching` 等全部返回 404。
-- `vite preview` 也不行：preview 模式不执行插件的 `configureServer` 钩子。
+- `vite build` 产出纯静态 `dist/`，部署到静态托管后 `/api/mentor/chat`、`/api/mentor/experience`、`/api/mentor/assessment-analysis`、`/api/career-matching` 等全部不可用。
+- `vite preview` 会执行预览插件钩子：career 插件已实现 `configurePreviewServer`，mentor 插件未实现，因此 preview 下 career API 可用、mentor API 不可用。preview 不能作为生产部署方案。
 - DeepSeek / Tavily 的 API Key 在服务端环境变量中读取（见 `apps/web/.env.example`），静态托管没有服务端进程，密钥无从注入。
 
 **必须的部署形态**：常驻 Node 进程（Express / Hono 均可），静态托管 `dist/` 并挂载 `agent-host/` 中已有的 handler，通过环境变量注入 `DEEPSEEK_API_KEY`、`DEEPSEEK_BASE_URL`、`DEEPSEEK_MODEL`、`TAVILY_API_KEY`（后两者可选）。
@@ -85,7 +103,7 @@ location / {
 
 ### 8. echarts 产物体积过大
 
-`dist/assets/echarts-*.js` 约 1.1 MB（gzip 后 379 KB），构建时 Vite 已给出 chunk 超限警告。建议按需引入 echarts 组件，或对图表页面做动态 `import()` 拆包。
+`dist/assets/echartsRuntime-*.js` 约 458 KB（gzip 后 156 KB）。项目原本已对图表做动态 `import()` 和页面懒加载，但导入的是完整 echarts 包；本次已改为仅注册 Radar、Tooltip、Legend 和 CanvasRenderer，不再存在 chunk 超限警告。
 
 ### 9. Google Fonts 国内可达性
 
