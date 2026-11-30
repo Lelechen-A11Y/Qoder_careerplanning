@@ -198,18 +198,18 @@ export function AssessmentPage() {
       <h1 className="mt-3 text-3xl font-semibold sm:text-4xl">你的职业探索画像</h1>
       <p className="assessment-muted mt-3">已完成 {report.totalAnswered}/{report.totalQuestions} 道原创探索题 · {assessment?.config.strategy === "career-aware" ? "职业导向组卷" : "完整原创题库"} · {new Date(report.completedAt).toLocaleDateString("zh-CN")}</p>
     </header>
-    <div className="mt-6 grid gap-4 lg:grid-cols-[1.25fr_.75fr]">
-      <section className="surface p-6 sm:p-8">
+    <section className="surface mt-6 grid lg:grid-cols-[1.25fr_.75fr]">
+      <div className="p-6 sm:p-8">
         <p className="eyebrow">如何阅读这份结果</p>
         <h2 className="mt-3 text-xl font-semibold">它是线索，不是标签</h2>
         <p className="mt-4 text-sm leading-7 text-slate-300">{report.profileSummary}</p>
         <div className="mt-5 flex gap-3 rounded-2xl border border-amber-300/25 bg-amber-400/5 p-4 text-xs leading-6 text-amber-100/80"><ShieldCheck size={17} className="mt-0.5 shrink-0" /><p>{report.disclaimer}</p></div>
-      </section>
-      <section className="surface flex flex-col justify-between gap-6 p-6">
+      </div>
+      <div className="flex flex-col justify-between gap-6 border-t border-white/10 p-6 lg:border-l lg:border-t-0">
         <div><p className="eyebrow">下一步</p><h2 className="mt-3 text-lg font-semibold">把倾向变成可验证证据</h2><p className="mt-2 text-xs leading-6 text-slate-400">报告已保存在本机，并会以脱敏结构带入「问导师」。不会上传原始答案。</p></div>
         <div className="flex flex-col gap-2"><Link to="/mentor" className="button-primary"><Sparkles size={16} />带画像问导师</Link><Link to="/survey" className="button-secondary"><ArrowLeft size={16} />返回知己</Link></div>
-      </section>
-    </div>
+      </div>
+    </section>
     {insights && <>
       <section className="mt-8">
         <div className="flex flex-wrap items-end justify-between gap-3"><div><p className="eyebrow">CAREER EXPLORATION</p><h2 className="mt-2 text-2xl font-semibold">适合探索，不等于已经适合</h2></div><Link to="/explore" className="inline-flex items-center gap-1 text-xs text-[#6FFF00] hover:underline">查看职业真实任务<ArrowRight size={13} /></Link></div>
@@ -224,18 +224,20 @@ export function AssessmentPage() {
           {item.status !== "excluded" && <Link to="/explore" className="mt-auto pt-5 text-xs text-[#6FFF00] hover:underline">进入职业探索 →</Link>}
         </article>)}</div>
       </section>
-      <section className="surface mt-8 p-6 sm:p-8">
-        <p className="eyebrow">PERSONAL DEVELOPMENT</p><h2 className="mt-2 text-2xl font-semibold">个人职业发展建议</h2><p className="mt-2 text-xs leading-6 text-slate-400">以行动和产出校准自我认知，而不是继续堆叠人格标签。</p>
-        <div className="mt-6 grid gap-4 sm:grid-cols-2">{insights.developmentSteps.map((step, stepIndex) => <div key={step.title} className="rounded-2xl border border-white/10 bg-white/[.025] p-5"><span className="font-mono text-xs text-[#6FFF00]">STEP 0{stepIndex + 1}</span><h3 className="mt-3 font-medium">{step.title}</h3><p className="mt-2 text-xs leading-6 text-slate-400">{step.detail}</p><p className="mt-3 border-t border-white/10 pt-3 text-xs leading-6 text-slate-300">交付物：{step.deliverable}</p></div>)}</div>
-        <p className="mt-5 text-[11px] leading-6 text-slate-500">{insights.decisionBoundary}</p>
-      </section>
-      <section className="surface mt-8 p-6 sm:p-8">
-        <div className="flex flex-wrap items-start justify-between gap-4"><div><p className="eyebrow flex items-center gap-2"><Sparkles size={13} />AI SYNTHESIS</p><h2 className="mt-2 text-2xl font-semibold">AI 综合分析</h2><p className="mt-2 max-w-2xl text-xs leading-6 text-slate-400">让 AI 解释模块之间的联系并细化发展建议；职业探索顺序仍由上面的规则结果决定。</p></div>{analysisLoading ? <button type="button" onClick={() => abortRef.current?.abort()} className="button-secondary"><Square size={14} />停止生成</button> : <button type="button" disabled={!report} onClick={() => void runAnalysis()} className="button-primary"><Sparkles size={16} />{analysis ? "重新生成分析" : "生成 AI 综合分析"}</button>}</div>
-        {error && <p role="alert" className="mt-5 flex items-start gap-2 rounded-xl border border-rose-300/25 bg-rose-400/10 px-4 py-3 text-xs leading-6 text-rose-200"><TriangleAlert size={15} className="mt-1 shrink-0" />{error}</p>}
-        {analysisLoading && !analysis && <div role="status" className="mt-6 flex items-center gap-2 text-sm text-slate-400"><LoaderCircle size={17} className="animate-spin" />正在结合画像与规则结果生成解读…</div>}
-        {analysis && <div className="mt-6"><AnalysisText text={analysis} />{analysisLoading && <span className="inline-block h-4 w-1.5 animate-pulse bg-[#6FFF00]" />}</div>}
-        {analysisSources.length > 0 && <div className="mt-5 border-t border-white/10 pt-4"><p className="text-xs text-slate-500">本轮参考</p>{analysisSources.map(source => <p key={source.id} className="mt-1 text-[11px] text-slate-500">{source.id} · {source.title} · {source.sourceName} · {source.asOf}</p>)}</div>}
-        <p className="mt-5 text-[11px] leading-6 text-slate-500">AI 可能出错，不提供心理诊断、院校推荐或就业承诺；服务未配置时会显示错误，本地规则建议仍可正常使用。</p>
+      <section className="surface mt-8">
+        <div className="p-6 sm:p-8">
+          <p className="eyebrow">PERSONAL DEVELOPMENT</p><h2 className="mt-2 text-2xl font-semibold">个人职业发展建议</h2><p className="mt-2 text-xs leading-6 text-slate-400">以行动和产出校准自我认知，而不是继续堆叠人格标签。</p>
+          <div className="mt-6 grid gap-4 sm:grid-cols-2">{insights.developmentSteps.map((step, stepIndex) => <div key={step.title} className="rounded-2xl border border-white/10 bg-white/[.025] p-5"><span className="font-mono text-xs text-[#6FFF00]">STEP 0{stepIndex + 1}</span><h3 className="mt-3 font-medium">{step.title}</h3><p className="mt-2 text-xs leading-6 text-slate-400">{step.detail}</p><p className="mt-3 border-t border-white/10 pt-3 text-xs leading-6 text-slate-300">交付物：{step.deliverable}</p></div>)}</div>
+          <p className="mt-5 text-[11px] leading-6 text-slate-500">{insights.decisionBoundary}</p>
+        </div>
+        <div className="border-t border-white/10 p-6 sm:p-8">
+          <div className="flex flex-wrap items-start justify-between gap-4"><div><p className="eyebrow flex items-center gap-2"><Sparkles size={13} />AI SYNTHESIS</p><h2 className="mt-2 text-2xl font-semibold">AI 综合分析</h2><p className="mt-2 max-w-2xl text-xs leading-6 text-slate-400">让 AI 解释模块之间的联系并细化发展建议；职业探索顺序仍由上面的规则结果决定。</p></div>{analysisLoading ? <button type="button" onClick={() => abortRef.current?.abort()} className="button-secondary"><Square size={14} />停止生成</button> : <button type="button" disabled={!report} onClick={() => void runAnalysis()} className="button-primary"><Sparkles size={16} />{analysis ? "重新生成分析" : "生成 AI 综合分析"}</button>}</div>
+          {error && <p role="alert" className="mt-5 flex items-start gap-2 rounded-xl border border-rose-300/25 bg-rose-400/10 px-4 py-3 text-xs leading-6 text-rose-200"><TriangleAlert size={15} className="mt-1 shrink-0" />{error}</p>}
+          {analysisLoading && !analysis && <div role="status" className="mt-6 flex items-center gap-2 text-sm text-slate-400"><LoaderCircle size={17} className="animate-spin" />正在结合画像与规则结果生成解读…</div>}
+          {analysis && <div className="mt-6"><AnalysisText text={analysis} />{analysisLoading && <span className="inline-block h-4 w-1.5 animate-pulse bg-[#6FFF00]" />}</div>}
+          {analysisSources.length > 0 && <div className="mt-5 border-t border-white/10 pt-4"><p className="text-xs text-slate-500">本轮参考</p>{analysisSources.map(source => <p key={source.id} className="mt-1 text-[11px] text-slate-500">{source.id} · {source.title} · {source.sourceName} · {source.asOf}</p>)}</div>}
+          <p className="mt-5 text-[11px] leading-6 text-slate-500">AI 可能出错，不提供心理诊断、院校推荐或就业承诺；服务未配置时会显示错误，本地规则建议仍可正常使用。</p>
+        </div>
       </section>
     </>}
     <section className="mt-8">
