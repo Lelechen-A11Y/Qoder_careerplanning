@@ -19,8 +19,14 @@ describe('survey schema', () => {
     expect(toProfile(validValues).bottomLines).toEqual([]);
   });
 
-  it('rejects past deadlines and invalid weekly hours', () => {
+  it('rejects past deadlines and today, accepts tomorrow, and rejects invalid weekly hours', () => {
+    const now = new Date();
+    const localKey = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+    const today = localKey(now);
+    const tomorrow = localKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1));
     expect(surveySchema.safeParse({ ...validValues, deadline: '2000-01-01' }).success).toBe(false);
+    expect(surveySchema.safeParse({ ...validValues, deadline: today }).success).toBe(false);
+    expect(surveySchema.safeParse({ ...validValues, deadline: tomorrow }).success).toBe(true);
     expect(surveySchema.safeParse({ ...validValues, weeklyHours: 41 }).success).toBe(false);
   });
 

@@ -11,13 +11,15 @@ export const surveySchema = z.object({
   stage: z.enum(lifeStages, { message: '请选择当前人生阶段' }),
   decisionScenario: z.enum(scenarios, { message: '请选择决策场景' }),
   deadline: z.string().min(1, '请选择决策节点').refine(value => {
-    const timestamp = Date.parse(`${value}T23:59:59`);
-    return Number.isFinite(timestamp) && timestamp >= Date.now();
-  }, '决策节点不能早于今天'),
-  subjects: z.string().max(80).optional(),
-  strengths: z.string().max(160).optional(),
-  scoreRange: z.string().max(80).optional(),
-  schoolTier: z.string().max(80).optional(),
+    const timestamp = Date.parse(`${value}T00:00:00`);
+    const now = new Date();
+    const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+    return Number.isFinite(timestamp) && timestamp >= tomorrow.getTime();
+  }, '决策节点需晚于今天'),
+  subjects: z.string().max(80, '内容请控制在 80 字以内').optional(),
+  strengths: z.string().max(160, '内容请控制在 160 字以内').optional(),
+  scoreRange: z.string().max(80, '内容请控制在 80 字以内').optional(),
+  schoolTier: z.string().max(80, '内容请控制在 80 字以内').optional(),
   budget: z.enum(['', 'low', 'medium', 'flexible']).optional(),
   weeklyHours: z.number().int().min(1, '每周至少 1 小时').max(40, '每周最多 40 小时').optional(),
   workStyle: z.enum(workStyles).optional(),
