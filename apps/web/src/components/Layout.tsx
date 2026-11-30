@@ -31,9 +31,9 @@ export default function Layout() {
     return () => { document.body.style.overflow = previous; };
   }, [menuOpen]);
 
-  return <div className="relative min-h-screen bg-[#010828] text-[#EFF4FF]">
+  return <div className="relative flex min-h-screen bg-[#010828] text-[#EFF4FF]">
     {!isHome && <div className="pointer-events-none fixed inset-0 overflow-hidden bg-[linear-gradient(180deg,#06102a_0%,#030b20_100%)]">
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_82%_12%,rgba(100,116,160,.12),transparent_32%),radial-gradient(circle_at_12%_86%,rgba(71,85,125,.08),transparent_28%)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_18%_8%,rgba(111,255,0,.075),transparent_30%),radial-gradient(circle_at_82%_12%,rgba(100,116,160,.12),transparent_32%),radial-gradient(circle_at_12%_86%,rgba(71,85,125,.08),transparent_28%)]" />
       {!lowEnd && <><div className="orbit-ring orbit-ring-one" /><div className="orbit-ring orbit-ring-two" /><InteractiveSpaceBackdrop /></>}
       <div className="space-texture" />
     </div>}
@@ -47,7 +47,7 @@ export default function Layout() {
         </div>
       </div>
     </header> : <>
-      <div className="fixed inset-y-0 left-0 z-40 hidden lg:block"><JourneySidebar currentPath={currentPath} pathname={pathname} progress={progress} /></div>
+      <div className="fixed inset-y-0 left-0 z-40 hidden w-[260px] lg:block"><JourneySidebar currentPath={currentPath} pathname={pathname} progress={progress} /></div>
       <header className="sticky top-0 z-40 flex h-16 items-center justify-between border-b border-white/10 bg-[#04102b]/88 px-4 backdrop-blur-2xl lg:hidden">
         <Brand />
         <button type="button" onClick={() => setMenuOpen(true)} aria-label="打开生涯控制台" className="grid size-10 place-items-center rounded-xl border border-white/10 bg-white/5 text-white/70"><Menu size={19} /></button>
@@ -58,8 +58,8 @@ export default function Layout() {
       </div>}
     </>}
 
-    <div className={clsx(!isHome && 'lg:pl-72')}>
-      <main className={clsx('space-main relative z-10', isHome ? '' : 'mx-auto max-w-[1500px] px-5 py-8 sm:px-8 sm:py-10 xl:px-12')}><Outlet /></main>
+    <div className={clsx('flex min-w-0 flex-1 flex-col', !isHome && 'lg:pl-[260px]')}>
+      <main className={clsx('space-main relative z-10 w-full flex-1', isHome ? '' : 'px-5 py-8 sm:px-8 sm:py-10 xl:px-12')}><Outlet /></main>
     </div>
   </div>;
 }
