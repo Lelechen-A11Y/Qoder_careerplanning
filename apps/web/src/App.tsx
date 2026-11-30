@@ -1,5 +1,6 @@
-import { Suspense, lazy } from 'react';
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { Suspense, lazy, useEffect } from 'react';
+import { useReducedMotion } from 'framer-motion';
+import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import Layout from './components/Layout';
 import Analytics from './components/Analytics';
 import ErrorBoundary from './components/ErrorBoundary';
@@ -22,8 +23,18 @@ const CareerDetail = lazy(() => import('./pages/CareerDetail'));
 const CareerCompare = lazy(() => import('./pages/CareerCompare'));
 const CareerReport = lazy(() => import('./pages/CareerReport'));
 
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  const reduceMotion = useReducedMotion();
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+  }, [pathname, reduceMotion]);
+  return null;
+}
+
 export default function App() {
   return <ErrorBoundary><AppProvider><BrowserRouter>
+    <ScrollToTop />
     <Analytics />
     <Suspense fallback={<div className="grid min-h-[60vh] place-items-center bg-[#010828] text-sm text-slate-400">正在打开你的决策空间…</div>}>
       <Routes>

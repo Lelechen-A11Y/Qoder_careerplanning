@@ -1,6 +1,7 @@
 import { ArrowRight, Eraser, LoaderCircle, Send, ShieldCheck, Sparkles, Square, UserRound } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { Link } from 'react-router-dom';
+import FormError from '../components/FormError';
 import { streamMentorReply, type MentorProfilePayload, type MentorTurn } from '../agent/mentorClient';
 import { toAssessmentAgentContext } from '../assessment/agentPayload';
 import { mentorLayers, mentorModes, type MentorLayer, type MentorMode } from '../agent/mentorModes';
@@ -139,37 +140,37 @@ export default function Mentor() {
           <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">固定导师先算清信息、规则、成本和风险；再按你的专业或目标岗位检索领域人物的公开方法，交叉验证后再给出下一步。</p>
         </div>
         {messages.length > 0 && (
-          <button type="button" onClick={() => { setMessages([]); saveData(STORAGE_KEY, []); setError(null); }} className="inline-flex items-center gap-2 rounded-full border border-slate-300 bg-white px-3 py-2 text-xs text-slate-600 hover:border-teal-500 hover:text-[#6FFF00]">
+          <button type="button" onClick={() => { setMessages([]); saveData(STORAGE_KEY, []); setError(null); }} className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-2 text-xs text-slate-300 hover:border-[#6FFF00]/50 hover:text-[#6FFF00]">
             <Eraser size={13} />清空对话
           </button>
         )}
       </header>
 
       <div className="glass-panel mt-5 grid gap-4 rounded-2xl border border-white/10 p-4 sm:grid-cols-2">
-        <div className="flex gap-3 rounded-2xl border border-amber-300/60 bg-amber-50 p-4 text-xs leading-6 text-amber-900 sm:col-span-2">
+        <div className="flex gap-3 rounded-2xl border border-amber-300/25 bg-amber-400/5 p-4 text-xs leading-6 text-amber-100/80 sm:col-span-2">
           <ShieldCheck size={16} className="mt-0.5 shrink-0" />
           <p>固定导师与领域人物都只模拟公开表达中的分析方法，不是任何本人，也不代表其真实观点。领域人物来自联网检索，不构成官方权威排名；未配置检索或资料不足时会明确降级。默认先算账定路，出现“我不甘心”“家里逼我”等信号才加入安顿层。它不会编造就业率、薪资、分数线，也不替你做最终决定。</p>
         </div>
         <label className="block text-xs font-medium text-slate-700">决策场景
-          <select aria-label="选择导师场景" value={scenario} onChange={event => setScenario(event.target.value as MentorMode)} className="mt-2 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700 outline-none focus:border-teal-600">
+          <select aria-label="选择导师场景" value={scenario} onChange={event => setScenario(event.target.value as MentorMode)} className="mt-2 w-full rounded-xl border border-white/15 bg-[#08132b] px-3 py-2 text-xs text-slate-200 outline-none focus:border-[#6FFF00]/60">
             {mentorModes.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
           </select>
           <span className="mt-1 block text-[11px] leading-5 text-slate-500">{mentorModes.find(option => option.value === scenario)?.description}</span>
         </label>
         <label className="block text-xs font-medium text-slate-700">分析层级
-          <select aria-label="选择导师分析层级" value={layer} onChange={event => setLayer(event.target.value as MentorLayer)} className="mt-2 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700 outline-none focus:border-teal-600">
+          <select aria-label="选择导师分析层级" value={layer} onChange={event => setLayer(event.target.value as MentorLayer)} className="mt-2 w-full rounded-xl border border-white/15 bg-[#08132b] px-3 py-2 text-xs text-slate-200 outline-none focus:border-[#6FFF00]/60">
             {mentorLayers.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
           </select>
           <span className="mt-1 block text-[11px] leading-5 text-slate-500">{mentorLayers.find(option => option.value === layer)?.description}</span>
         </label>
         <label className="block text-xs font-medium text-slate-700 sm:col-span-2">目标岗位 / 就业方向（可选）
-          <input value={targetRole} onChange={event => setTargetRole(event.target.value)} maxLength={60} aria-label="目标岗位或就业方向" placeholder="例如：新媒体运营、前端工程师、产品经理" className="mt-2 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700 outline-none placeholder:text-slate-400 focus:border-teal-600" />
+          <input value={targetRole} onChange={event => setTargetRole(event.target.value)} maxLength={60} aria-label="目标岗位或就业方向" placeholder="例如：新媒体运营、前端工程师、产品经理" className="mt-2 w-full rounded-xl border border-white/15 bg-[#08132b] px-3 py-2 text-xs text-slate-200 outline-none placeholder:text-slate-400 focus:border-[#6FFF00]/60" />
           <span className="mt-1 block text-[11px] leading-5 text-slate-500">填写后会结合画像中的专业，检索该方向代表人物的访谈、论文或公开分享；不会抓取任何私人提示词。</span>
         </label>
         <div className="sm:col-span-2 border-t border-slate-100 pt-3">
           <p className="text-xs font-medium text-slate-700">本轮阵容预览 · {previewRoute.scenario.label}</p>
           <div className="mt-2 flex flex-wrap gap-2">
-            {previewRoute.mentors.map(mentor => <span key={mentor.id} title={mentor.expertise} className={`rounded-full border px-2.5 py-1 text-[11px] ${mentor.layer === 'inner' ? 'border-violet-200 bg-violet-50 text-violet-800' : 'border-teal-200 bg-teal-50 text-teal-800'}`}>{mentor.name} · {mentor.layer === 'inner' ? '安顿' : '算账'}</span>)}
+            {previewRoute.mentors.map(mentor => <span key={mentor.id} title={mentor.expertise} className={`rounded-full border px-2.5 py-1 text-[11px] ${mentor.layer === 'inner' ? 'border-violet-300/30 bg-violet-400/10 text-violet-200' : 'border-[#6FFF00]/20 bg-[#6FFF00]/5 text-lime-200'}`}>{mentor.name} · {mentor.layer === 'inner' ? '安顿' : '算账'}</span>)}
           </div>
           <p className="mt-2 text-[11px] leading-5 text-slate-500">{previewRoute.innerTriggered ? '已加入第二层：先完成算账分析，再处理情绪与价值冲突。' : '当前只启用算账层。随着你输入问题，家庭或情绪信号可能触发额外导师。'}</p>
           {(payload.major || payload.targetRole) && <p className="mt-1 text-[11px] leading-5 text-teal-700">领域研究：{payload.targetRole || payload.major}{payload.major && payload.targetRole ? ` · 结合专业 ${payload.major}` : ''}。发送时尝试联网检索，结果与来源会显示在回答中。</p>}
@@ -222,12 +223,8 @@ export default function Mentor() {
           ))}
         </div>
 
-        {error && (
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-rose-300/30 bg-rose-400/10 px-3 py-2 text-xs leading-5 text-rose-200">
-            <span>{error}</span>
-            {error.includes('DEEPSEEK_API_KEY') && <span className="text-rose-100/70">在 apps/web/.env.local 里填 key，重启 dev。</span>}
-          </div>
-        )}
+        <FormError message={error ?? undefined} />
+        {error?.includes('DEEPSEEK_API_KEY') && <p className="mt-2 text-xs text-rose-100/70">在 apps/web/.env.local 里填 key，重启 dev。</p>}
 
         <form onSubmit={submit} className="mt-4 flex items-end gap-2 border-t border-white/10 pt-4">
           <textarea

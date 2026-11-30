@@ -1,11 +1,12 @@
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowLeft, ArrowRight, BrainCircuit, Check, ClipboardList, LoaderCircle, RotateCcw, Save, ShieldCheck, Sparkles, Square, TriangleAlert } from "lucide-react";
+import { ArrowLeft, ArrowRight, BrainCircuit, Check, ClipboardList, LoaderCircle, RotateCcw, Save, ShieldCheck, Sparkles, Square } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import clsx from "clsx";
 import { BANK_METADATA, MODULES, QUESTION_BANKS, getDimensionLabel } from "../data/questionBanks";
 import { careerProfiles } from "../../career/data/catalog";
 import { useAppContext } from "../../context/AppContext";
+import FormError from "../../components/FormError";
 import type { AgentSource } from "../../types";
 import { streamAssessmentAnalysis } from "../../agent/mentorClient";
 import { toAssessmentAgentContext } from "../agentPayload";
@@ -184,6 +185,12 @@ export function AssessmentPage() {
     setResumed(false);
   };
 
+  const moveToQuestion = (nextIndex: number) => {
+    setIndex(nextIndex);
+    setError("");
+    window.scrollTo({ top: 0, left: 0, behavior: reduceMotion ? "auto" : "smooth" });
+  };
+
   const groupedResults = useMemo(() => {
     if (!report) return [];
     return MODULES.filter(module => report.dimensions.some(dimension => dimension.module === module.id)).map(module => ({
@@ -232,7 +239,7 @@ export function AssessmentPage() {
         </div>
         <div className="border-t border-white/10 p-6 sm:p-8">
           <div className="flex flex-wrap items-start justify-between gap-4"><div><p className="eyebrow flex items-center gap-2"><Sparkles size={13} />AI SYNTHESIS</p><h2 className="mt-2 text-2xl font-semibold">AI 综合分析</h2><p className="mt-2 max-w-2xl text-xs leading-6 text-slate-400">让 AI 解释模块之间的联系并细化发展建议；职业探索顺序仍由上面的规则结果决定。</p></div>{analysisLoading ? <button type="button" onClick={() => abortRef.current?.abort()} className="button-secondary"><Square size={14} />停止生成</button> : <button type="button" disabled={!report} onClick={() => void runAnalysis()} className="button-primary"><Sparkles size={16} />{analysis ? "重新生成分析" : "生成 AI 综合分析"}</button>}</div>
-          {error && <p role="alert" className="mt-5 flex items-start gap-2 rounded-xl border border-rose-300/25 bg-rose-400/10 px-4 py-3 text-xs leading-6 text-rose-200"><TriangleAlert size={15} className="mt-1 shrink-0" />{error}</p>}
+          <FormError message={error || undefined} />
           {analysisLoading && !analysis && <div role="status" className="mt-6 flex items-center gap-2 text-sm text-slate-400"><LoaderCircle size={17} className="animate-spin" />正在结合画像与规则结果生成解读…</div>}
           {analysis && <div className="mt-6"><AnalysisText text={analysis} />{analysisLoading && <span className="inline-block h-4 w-1.5 animate-pulse bg-[#6FFF00]" />}</div>}
           {analysisSources.length > 0 && <div className="mt-5 border-t border-white/10 pt-4"><p className="text-xs text-slate-500">本轮参考</p>{analysisSources.map(source => <p key={source.id} className="mt-1 text-[11px] text-slate-500">{source.id} · {source.title} · {source.sourceName} · {source.asOf}</p>)}</div>}
@@ -296,7 +303,7 @@ export function AssessmentPage() {
         })}</div></div>
 
         <div className="mt-7 rounded-2xl border border-white/10 bg-white/[.025] p-4"><p className="text-xs font-medium text-slate-300">所选题库的题型构成</p><div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">{bankTypeCounts.map(item => <div key={item.type} className="rounded-xl bg-white/[.035] px-3 py-2"><span className="block text-[10px] text-slate-500">{ITEM_TYPE_LABELS[item.type]}</span><span className="mt-1 block font-mono text-sm text-slate-200">{item.count} 题</span></div>)}</div><p className="mt-3 text-[11px] leading-5 text-slate-500">{BANK_METADATA.rights} 职业导向模式会在生成后展示实际分配。</p></div>
-        {error && <p role="alert" className="mt-5 rounded-xl border border-rose-300/25 bg-rose-400/10 px-4 py-3 text-xs leading-6 text-rose-200">{error}</p>}
+        <FormError message={error || undefined} />
         <button type="button" onClick={start} className="button-primary mt-7 w-full sm:w-auto"><Sparkles size={17} />生成我的测评问卷<ArrowRight size={16} /></button>
       </section>
       <aside className="space-y-4">
@@ -323,8 +330,8 @@ export function AssessmentPage() {
           return <button type="button" key={option.id} aria-pressed={selected} onClick={() => { setAnswers(previous => ({ ...previous, [current.id]: option.id })); setError(""); }} className={clsx("flex items-center gap-4 rounded-2xl border p-4 text-left text-sm transition sm:p-5", selected ? "border-[#6FFF00]/60 bg-[#6FFF00]/10 text-white" : "border-white/10 bg-white/[.025] text-slate-300 hover:border-white/25")}><span className={clsx("grid size-6 shrink-0 place-items-center rounded-full border font-mono text-[10px]", selected ? "border-[#6FFF00] bg-[#6FFF00] text-[#03102a]" : "border-white/20 text-slate-500")}>{selected ? <Check size={14} /> : option.id}</span>{option.label}</button>;
         })}</div>
       </motion.div></AnimatePresence>
-      {error && <p role="alert" className="mt-5 rounded-xl border border-rose-300/25 bg-rose-400/10 px-4 py-3 text-xs leading-6 text-rose-200">{error}</p>}
-      <div className="mt-8 flex flex-col-reverse gap-3 border-t border-white/10 pt-6 sm:flex-row sm:items-center sm:justify-between"><button type="button" className="button-secondary" disabled={index === 0} onClick={() => { setIndex(value => value - 1); setError(""); }}><ArrowLeft size={15} />上一题</button>{index < assessment.questions.length - 1 ? <button type="button" className="button-primary" disabled={!answers[current.id]} onClick={() => { setIndex(value => value + 1); setError(""); }}>下一题<ArrowRight size={15} /></button> : <button type="button" className="button-primary" onClick={finish}>提交并生成画像<Sparkles size={15} /></button>}</div>
+      <FormError message={error || undefined} />
+      <div className="mt-8 flex flex-col-reverse gap-3 border-t border-white/10 pt-6 sm:flex-row sm:items-center sm:justify-between"><button type="button" className="button-secondary" disabled={index === 0} onClick={() => moveToQuestion(index - 1)}><ArrowLeft size={15} />上一题</button>{index < assessment.questions.length - 1 ? <button type="button" className="button-primary" disabled={!answers[current.id]} onClick={() => moveToQuestion(index + 1)}>下一题<ArrowRight size={15} /></button> : <button type="button" className="button-primary" onClick={finish}>提交并生成画像<Sparkles size={15} /></button>}</div>
       <button type="button" onClick={() => navigate("/survey")} className="mx-auto mt-5 block text-[11px] text-slate-500 hover:text-slate-300">进度已自动保存，可稍后继续</button>
     </section>
   </div>;

@@ -1,7 +1,7 @@
 import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight, ArrowUpRight, BriefcaseBusiness, Check, Clock3, Compass, GraduationCap, LockKeyhole, MessageCircle, Orbit, Route, Sparkles, Split, Telescope } from 'lucide-react';
 import { useEffect, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import clsx from 'clsx';
 import StoryIntro from '../components/StoryIntro';
 import { useAppContext } from '../context/AppContext';
@@ -118,7 +118,7 @@ export default function Overview() {
             <div className="mt-5 h-1 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-[#6FFF00] transition-all duration-500" style={{ width: `${Math.max(12, currentStep * 25)}%` }} /></div>
           </motion.aside>
           <div className="absolute right-5 top-6 hidden flex-col gap-3 lg:flex">
-            {quickActions.map(action => <a key={action.path} href={action.path} aria-label={action.label} className="liquid-glass grid size-14 place-items-center rounded-2xl text-white/75 transition hover:bg-white/10 hover:text-[#6FFF00]"><action.icon size={20} /></a>)}
+            {quickActions.map(action => <Link key={action.path} to={action.path} aria-label={action.label} className="liquid-glass grid size-14 place-items-center rounded-2xl text-white/75 transition hover:bg-white/10 hover:text-[#6FFF00]"><action.icon size={20} /></Link>)}
           </div>
           <div className="mt-12 flex items-center justify-between border-t border-white/10 pt-5 font-mono text-[10px] uppercase tracking-[.2em] text-white/40"><span>Know yourself · Test the path · Keep growing</span><span className="hidden sm:block">Scroll to explore ↓</span></div>
           {plan && <button type="button" onClick={() => navigate('/review')} className="mt-5 flex w-full items-center justify-between rounded-2xl border border-[#6FFF00]/25 bg-[#6FFF00]/10 px-5 py-4 text-left text-sm text-[#EFF4FF] transition hover:bg-[#6FFF00]/15"><span><span className="block font-medium">继续你的 30 天成长实验</span><span className="mt-1 block text-xs text-white/50">行动记录与复盘仍在这里</span></span><ArrowUpRight size={18} /></button>}
