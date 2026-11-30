@@ -133,14 +133,16 @@ export default function Overview() {
             <div className="relative w-fit"><p className="mb-4 font-mono text-[10px] uppercase tracking-[.28em] text-[#6FFF00]">01 / Know yourself</p><h2 className="font-display text-[clamp(2.4rem,5vw,4.8rem)] uppercase leading-[1.05]">先认识自己，<br /><span className="text-white/50">再看见更大的世界。</span></h2><span className="font-script absolute -bottom-8 right-0 rotate-[-5deg] text-4xl text-[#6FFF00] mix-blend-exclusion sm:text-6xl">know yourself</span></div>
             <p className="max-w-md font-mono text-sm leading-7 text-white/65 lg:justify-self-end">专业、偏好、底线和现实条件，都不是给你贴标签，而是帮你找到更适合验证的起点。不替你定义人生，只让选择更有依据。</p>
           </div>
-          <div className="mt-16 grid gap-5 lg:grid-cols-[1.15fr_.85fr]">
-            <div className="liquid-glass rounded-[2rem] p-6 sm:p-8"><StoryIntro /></div>
-            <div id="scenario-cards" className="liquid-glass scroll-mt-28 rounded-[2rem] p-6 sm:p-8">
-              <div className="flex items-center justify-between gap-4"><div><p className="font-mono text-[10px] tracking-[.2em] text-[#6FFF00]">YOUR DECISION BRIEF</p><h3 className="mt-2 text-xl font-semibold">此刻的岔路口</h3></div><Route size={22} className="text-[#6FFF00]" /></div>
-              <div className="mt-6 grid grid-cols-2 gap-2">{lifeStages.map(stage => { const Icon = stageIcons[stage.id]; const selected = activeStage.id === stage.id; return <button key={stage.id} type="button" onClick={() => selectStage(stage.id)} aria-pressed={selected} className={clsx('flex items-center gap-2 rounded-xl border px-3 py-3 text-left text-xs transition', selected ? 'border-[#6FFF00]/60 bg-[#6FFF00]/10 text-white' : 'border-white/10 bg-white/[.03] text-white/55 hover:border-white/30 hover:text-white')}><Icon size={15} className={selected ? 'text-[#6FFF00]' : ''} />{stage.label}</button>; })}</div>
-              <p className="mt-6 text-xs text-white/45">这次最想解决什么</p>
-              <div className="mt-3 flex flex-wrap gap-2">{compatibleScenarios.map(scenario => { const selected = activeScenario.id === scenario.id; return <button key={scenario.id} type="button" onClick={() => selectScenario(scenario.id)} aria-pressed={selected} className={clsx('rounded-full border px-3.5 py-2 text-xs transition', selected ? 'border-[#6FFF00]/60 bg-[#6FFF00]/10 text-white' : 'border-white/10 text-white/55 hover:border-white/30 hover:text-white')}>{scenario.title}</button>; })}</div>
-              <div className="mt-6 rounded-2xl border border-white/10 bg-[#010828]/45 p-4"><p className="text-[10px] tracking-[.15em] text-white/35">第一步可以先做</p><p className="mt-2 text-sm leading-6 text-white/75">{activeScenario.action}</p></div>
+          <div className="liquid-glass mt-16 rounded-[2rem] p-6 sm:p-8">
+            <div className="grid items-start gap-8 lg:grid-cols-[1.15fr_.85fr]">
+              <div><StoryIntro /></div>
+              <div id="scenario-cards" className="scroll-mt-28">
+                <div className="flex items-center justify-between gap-4"><div><p className="font-mono text-[10px] tracking-[.2em] text-[#6FFF00]">YOUR DECISION BRIEF</p><h3 className="mt-2 text-xl font-semibold">此刻的岔路口</h3></div><Route size={22} className="text-[#6FFF00]" /></div>
+                <div className="mt-6 grid grid-cols-2 gap-2">{lifeStages.map(stage => { const Icon = stageIcons[stage.id]; const selected = activeStage.id === stage.id; return <button key={stage.id} type="button" onClick={() => selectStage(stage.id)} aria-pressed={selected} className={clsx('flex items-center gap-2 rounded-xl border px-3 py-3 text-left text-xs transition', selected ? 'border-[#6FFF00]/60 bg-[#6FFF00]/10 text-white' : 'border-white/10 bg-white/[.03] text-white/55 hover:border-white/30 hover:text-white')}><Icon size={15} className={selected ? 'text-[#6FFF00]' : ''} />{stage.label}</button>; })}</div>
+                <p className="mt-6 text-xs text-white/45">这次最想解决什么</p>
+                <div className="mt-3 flex flex-wrap gap-2">{compatibleScenarios.map(scenario => { const selected = activeScenario.id === scenario.id; return <button key={scenario.id} type="button" onClick={() => selectScenario(scenario.id)} aria-pressed={selected} className={clsx('rounded-full border px-3.5 py-2 text-xs transition', selected ? 'border-[#6FFF00]/60 bg-[#6FFF00]/10 text-white' : 'border-white/10 text-white/55 hover:border-white/30 hover:text-white')}>{scenario.title}</button>; })}</div>
+                <div className="mt-6 rounded-2xl border border-white/10 bg-[#010828]/45 p-4"><p className="text-[10px] tracking-[.15em] text-white/35">第一步可以先做</p><p className="mt-2 text-sm leading-6 text-white/75">{activeScenario.action}</p></div>
+              </div>
             </div>
           </div>
         </div>

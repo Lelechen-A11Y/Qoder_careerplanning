@@ -57,7 +57,7 @@ export default function Mentor() {
   const [targetRole, setTargetRole] = useState('');
   const [error, setError] = useState<string | null>(null);
   const abortRef = useRef<AbortController | null>(null);
-  const bottomRef = useRef<HTMLDivElement>(null);
+  const chatRef = useRef<HTMLDivElement>(null);
 
   const payload: MentorProfilePayload = { ...toPayload(userProfile), targetRole: targetRole.trim() || undefined, assessment: assessmentReport ? toAssessmentAgentContext(assessmentReport) : undefined, scenario, layer };
   const previewRoute = routeMentorTeam({ message: question, history: messages.slice(-6), profile: payload, scenario, layer });
@@ -65,7 +65,7 @@ export default function Mentor() {
   const hasProfile = Boolean(payload.major || payload.targetRole || payload.stage || payload.assessment);
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    chatRef.current?.scrollTo({ top: chatRef.current.scrollHeight, behavior: 'smooth' });
   }, [messages]);
   useEffect(() => () => { abortRef.current?.abort(); }, []);
 
@@ -145,12 +145,11 @@ export default function Mentor() {
         )}
       </header>
 
-      <div className="mt-5 flex gap-3 rounded-2xl border border-amber-300/60 bg-amber-50 p-4 text-xs leading-6 text-amber-900">
-        <ShieldCheck size={16} className="mt-0.5 shrink-0" />
-        <p>固定导师与领域人物都只模拟公开表达中的分析方法，不是任何本人，也不代表其真实观点。领域人物来自联网检索，不构成官方权威排名；未配置检索或资料不足时会明确降级。默认先算账定路，出现“我不甘心”“家里逼我”等信号才加入安顿层。它不会编造就业率、薪资、分数线，也不替你做最终决定。</p>
-      </div>
-
-      <div className="mt-5 grid gap-4 rounded-2xl border border-slate-200 bg-white p-4 sm:grid-cols-2">
+      <div className="glass-panel mt-5 grid gap-4 rounded-2xl border border-white/10 p-4 sm:grid-cols-2">
+        <div className="flex gap-3 rounded-2xl border border-amber-300/60 bg-amber-50 p-4 text-xs leading-6 text-amber-900 sm:col-span-2">
+          <ShieldCheck size={16} className="mt-0.5 shrink-0" />
+          <p>固定导师与领域人物都只模拟公开表达中的分析方法，不是任何本人，也不代表其真实观点。领域人物来自联网检索，不构成官方权威排名；未配置检索或资料不足时会明确降级。默认先算账定路，出现“我不甘心”“家里逼我”等信号才加入安顿层。它不会编造就业率、薪资、分数线，也不替你做最终决定。</p>
+        </div>
         <label className="block text-xs font-medium text-slate-700">决策场景
           <select aria-label="选择导师场景" value={scenario} onChange={event => setScenario(event.target.value as MentorMode)} className="mt-2 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700 outline-none focus:border-teal-600">
             {mentorModes.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
@@ -189,7 +188,7 @@ export default function Mentor() {
       )}
 
       <div className="liquid-glass mt-6 rounded-3xl border border-white/10 bg-[#07133d]/70 p-4 text-white shadow-xl sm:p-6">
-        <div className="max-h-[58svh] space-y-4 overflow-y-auto pr-1">
+        <div ref={chatRef} className="max-h-[58svh] space-y-4 overflow-y-auto pr-1">
           {!messages.length && (
             <div className="rounded-2xl border border-white/10 bg-white/[.04] p-4">
               <p className="text-sm text-slate-300">别急着问「我这个专业好不好」。先挑一句，或者直接说你现在卡在哪。</p>
@@ -221,7 +220,6 @@ export default function Mentor() {
               {message.role === 'user' && <span className="grid size-7 shrink-0 place-items-center rounded-full bg-white/10 text-slate-300"><UserRound size={14} /></span>}
             </div>
           ))}
-          <div ref={bottomRef} />
         </div>
 
         {error && (
@@ -248,14 +246,17 @@ export default function Mentor() {
         <p className="mt-2 text-center text-[10px] leading-5 text-slate-500">Enter 发送，Shift + Enter 换行。对话只存在这台电脑的浏览器里，刷新不丢，清空即删。参谋不给数字、不做保证，决定权在你。</p>
       </div>
 
-      <div className="mt-6 grid gap-3 sm:grid-cols-2">
-        <div className="rounded-2xl border border-slate-200 bg-white p-4">
-          <p className="text-xs font-medium text-slate-700">它擅长什么</p>
-          <p className="mt-2 text-xs leading-6 text-slate-500">把张雪峰的就业倒推、陆铭的城市与产业视角、韦伯的组织规则、霍兰德的兴趣匹配，与你在目标方向检索到的代表人物公开方法放在一起，标出分歧和证据，再综合成可执行下一步。</p>
-        </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-4">
-          <p className="text-xs font-medium text-slate-700">它不会做什么</p>
-          <p className="mt-2 text-xs leading-6 text-slate-500">不把尼采、叔本华、巴菲特硬套给所有学生；不抓取私人提示词、不冒充人物本人、不把检索摘要包装成官方排名，不编市场数字、不保上岸、不替你填志愿、不推荐付费机构。</p>
+      <div className="glass-panel mt-6 rounded-3xl border border-white/10 p-6">
+        <h2 className="text-sm font-semibold text-slate-800">能力边界</h2>
+        <div className="mt-4 grid gap-6 sm:grid-cols-2">
+          <div>
+            <p className="text-xs font-medium text-slate-700">它擅长什么</p>
+            <p className="mt-2 text-xs leading-6 text-slate-500">把张雪峰的就业倒推、陆铭的城市与产业视角、韦伯的组织规则、霍兰德的兴趣匹配，与你在目标方向检索到的代表人物公开方法放在一起，标出分歧和证据，再综合成可执行下一步。</p>
+          </div>
+          <div>
+            <p className="text-xs font-medium text-slate-700">它不会做什么</p>
+            <p className="mt-2 text-xs leading-6 text-slate-500">不把尼采、叔本华、巴菲特硬套给所有学生；不抓取私人提示词、不冒充人物本人、不把检索摘要包装成官方排名，不编市场数字、不保上岸、不替你填志愿、不推荐付费机构。</p>
+          </div>
         </div>
       </div>
     </div>
