@@ -42,7 +42,7 @@ export default function ExpertDialog({ career, onClose }: { career: Career; onCl
   };
 
   const submit = (event: FormEvent) => { event.preventDefault(); void ask(question); };
-  return <dialog ref={dialog} onCancel={onClose} onClick={event => { if (event.target === dialog.current) onClose(); }} aria-labelledby="agent-title" className="max-h-[90svh] w-[calc(100%-1.5rem)] max-w-xl overflow-y-auto rounded-3xl border border-white/15 bg-[#07133d]/95 p-0 text-white shadow-2xl backdrop:bg-[#010828]/80 backdrop:backdrop-blur-md">
+  return <dialog ref={dialog} onCancel={onClose} onClick={event => { if (event.target === dialog.current) onClose(); }} aria-labelledby="agent-title" className="glass-modal max-h-[90svh] w-[calc(100%-1.5rem)] max-w-xl overflow-y-auto rounded-3xl border border-white/15 p-0 text-white shadow-2xl backdrop:bg-[#010828]/80 backdrop:backdrop-blur-xl">
     <div className="p-5 sm:p-7">
       <div className="flex items-start justify-between gap-4"><div><p className="flex items-center gap-2 text-xs text-[#6FFF00]"><Sparkles size={14}/>PATHMAP CAREER AGENT / LOCAL RAG</p><h2 id="agent-title" className="mt-3 text-xl font-semibold">{career.title} · 职业专家</h2></div><CareerCharacter careerId={career.id} className="h-24 w-20 shrink-0" /><button type="button" onClick={onClose} aria-label="关闭对话" className="rounded-full p-2 text-slate-400 hover:bg-white/10"><X size={19}/></button></div>
       <div className="mt-4 flex gap-3 rounded-xl border border-amber-300/15 bg-amber-100/[.04] p-3 text-xs leading-5 text-slate-400"><ShieldCheck size={16} className="mt-0.5 shrink-0 text-amber-200"/><p>纯前端 Agent 演示：按意图检索本地职业资料，不调用大模型。资料均为演示内容，不代表真实市场数据；不会替你决定或承诺结果。</p></div>

@@ -31,7 +31,7 @@ export function CareerCard({ result, strategy, favorite, compared, onFavorite, o
   compact?: boolean;
 }) {
   const score = overallScore(result, strategy);
-  return <article className={clsx('rounded-3xl border p-5 transition', result.rank <= 3 ? 'border-[#6FFF00]/20 bg-[#6FFF00]/[.035]' : 'border-white/10 bg-white/[.025]')}>
+  return <article className={clsx('glass-panel rounded-3xl p-5 transition', result.rank <= 3 ? 'border-[#6FFF00]/20' : 'border-white/10')}>
     <div className="flex items-start justify-between gap-3"><div><div className="flex items-center gap-2"><span className="font-mono text-[10px] text-[#6FFF00]">#{String(result.rank).padStart(2, '0')}</span><span className="rounded-full border border-white/10 px-2 py-0.5 text-[9px] text-white/35">{result.recommendation === 'primary' ? '优先探索' : result.recommendation === 'secondary' ? '备选探索' : '证据不足 / 继续核验'}</span></div><h3 className="mt-3 text-lg font-semibold">{result.careerName}</h3></div><div className="text-right"><span className="font-mono text-2xl text-[#6FFF00]">{score === null ? '—' : score.toFixed(1)}</span><span className="block text-[9px] text-white/30">综合适配</span></div></div>
     <p className="mt-3 text-[11px] text-white/35">可信度 {result.confidence} · {result.catalogVersion}</p>
     <div className={clsx('mt-5 grid gap-3', compact ? 'grid-cols-2' : 'sm:grid-cols-2')}><MetricBar label="当前准备度" value={result.currentReadiness} /><MetricBar label="发展潜力" value={result.growthPotential} /><MetricBar label="人职适配" value={result.personJobFit} /><MetricBar label="现实可行性" value={result.practicalFeasibility} /></div>

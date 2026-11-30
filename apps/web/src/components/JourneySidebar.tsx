@@ -16,7 +16,7 @@ export default function JourneySidebar({ currentPath, pathname, progress, onNavi
   progress: JourneyProgress;
   onNavigate?: () => void;
 }) {
-  return <aside className="flex h-full w-72 flex-col border-r border-white/10 bg-[#04102b]/92 px-4 py-5 backdrop-blur-2xl">
+  return <aside className="glass-sidebar flex h-full w-full flex-col border-r border-white/10 px-4 py-5">
     <Link to="/" onClick={onNavigate} className="flex items-center gap-3 px-2" aria-label="返回 PathMap 入口">
       <span className="grid size-10 place-items-center rounded-xl bg-[#6FFF00]/10 text-[#6FFF00]"><Route size={20} /></span>
       <span><span className="block text-base font-semibold tracking-tight">PathMap<span className="text-[#6FFF00]">.</span></span><span className="block text-[9px] tracking-[.18em] text-white/35">CAREER CONTROL</span></span>

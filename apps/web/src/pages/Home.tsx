@@ -31,6 +31,7 @@ export default function Home() {
       <div className="space-texture" aria-hidden="true" />
       <section className="relative flex min-h-[calc(100svh-4.5rem)] items-end overflow-hidden pb-10 pt-24 sm:pb-14 sm:pt-28 lg:pb-20">
         <SpaceVideo />
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_72%_38%,rgba(111,255,0,.09),transparent_28%),radial-gradient(circle_at_18%_18%,rgba(54,217,196,.055),transparent_32%)]" />
         <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(1,8,40,.9)_0%,rgba(1,8,40,.42)_48%,rgba(1,8,40,.16)_100%)]" />
         <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(1,8,40,.5)_0%,transparent_30%,transparent_60%,#010828_100%)]" />
         <div className="relative mx-auto w-full max-w-[1831px] px-5 sm:px-8 lg:px-12">
