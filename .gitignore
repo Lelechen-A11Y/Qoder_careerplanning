@@ -26,7 +26,6 @@ Git/
 .DS_Store
 
 # Package manager files
-pnpm-lock.yaml
 package-lock.json
 yarn.lock
 
