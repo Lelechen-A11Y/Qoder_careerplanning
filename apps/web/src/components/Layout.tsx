@@ -7,6 +7,7 @@ import JourneySidebar from './JourneySidebar';
 import { useAppContext } from '../context/AppContext';
 import { getJourneyProgress } from '../utils/journey';
 import { useDeviceCapabilities } from '../utils/device';
+import { isStaticDemo, staticDemoMessage } from '../utils/deployment';
 
 function Brand() {
   return <Link to="/" className="flex shrink-0 items-center gap-3" aria-label="PathMap 首页">
@@ -59,7 +60,10 @@ export default function Layout() {
     </>}
 
     <div className={clsx('flex min-w-0 flex-1 flex-col', !isHome && 'lg:pl-[260px]')}>
-      <main className={clsx('space-main relative z-10 w-full flex-1', isHome ? '' : 'px-5 py-8 sm:px-8 sm:py-10 xl:px-12')}><Outlet /></main>
+      <main className={clsx('space-main relative z-10 w-full flex-1', isHome ? '' : 'px-5 py-8 sm:px-8 sm:py-10 xl:px-12')}>
+        {isStaticDemo && !isHome && <p role="note" className="mx-auto mb-6 max-w-5xl rounded-2xl border border-amber-300/20 bg-amber-400/5 px-4 py-3 text-xs leading-6 text-amber-100/80">{staticDemoMessage}</p>}
+        <Outlet />
+      </main>
     </div>
   </div>;
 }

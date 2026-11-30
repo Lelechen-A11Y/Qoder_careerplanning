@@ -2,10 +2,12 @@ import type { CareerAdvice, CareerMatchResult, CareerMatchingInput, GapAnalysis,
 import { createRuleAdvice } from './services/careerAdvice';
 import { analyzeSkillGaps, CareerMatchingEngine } from './services/CareerMatchingEngine';
 import { createGrowthPlan } from './services/growthPlan';
+import { isStaticDemo } from '../utils/deployment';
 
 const engine = new CareerMatchingEngine();
 
 async function post<T>(path: string, body: unknown, signal?: AbortSignal): Promise<T> {
+  if (isStaticDemo) throw new Error('静态演示版未连接服务端，使用本地规则计算。');
   const response = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal });
   const data = await response.json() as T & { error?: string };
   if (!response.ok) throw new Error(data.error ?? '请求失败，请稍后重试。');
